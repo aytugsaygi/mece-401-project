@@ -187,13 +187,29 @@ Bilgisayardan gelen mesaj bu "kapıdan" girer. İki proje de aynı kapıyı kull
 
 `MECE401_P3` için de aynısını yapın.
 
-<details>
-<summary>USB çalışmazsa: ağ üzerinden (FTP)</summary>
+### 4.3 USB yerine ağ kablosuyla yükleme (SRS ya da FileZilla)
 
-FileZilla ile bağlanın: adres = robotun IP'si, kullanıcı `default`, şifre boş (okul değiştirmediyse). Klasörleri `/usr/usrapp` içine sürükleyin. SRS varsa aynı işi **Transfer Manager** yapar.
-</details>
+Önce bilgisayarı robota bağlayın ([4.4](#44-bilgisayarı-robota-bağlama)). `ping` yanıt vermeli.
 
-### 4.3 Bilgisayarı robota bağlama
+**SRS ile.** Aktarma için USB lisans anahtarı (dongle) gerekmez. Anahtar yalnızca SRS'in içinde kod düzenleyip **kaydetmek** için gerekir.
+
+1. `MECE401_P2` ve `MECE401_P3` klasörlerini SRS hücresinin `usr\usrapp` klasörüne kopyalayın ([2.4](#24-srs-varsa-isteğe-bağlı-önerilir)).
+2. **Transfer Manager**'ı açın. Robotun IP'sini yazın. Kullanıcı `default`, şifre boş (okul değiştirmediyse).
+3. İki uygulamayı seçip **bilgisayardan robota** gönderin.
+
+**SRS yoksa FileZilla ile** (ücretsiz, lisanssız): sunucu = robotun IP'si, kullanıcı `default`, şifre boş, port `21`. İki klasörü `/usr/usrapp` içine sürükleyin.
+
+İkisinde de sonra kumandada **Application manager → Open → Disk** ile programı açın.
+
+### Dikkat: programı ikinci kez yüklerken
+
+Öğrettiğiniz noktalar robottaki `.dtx` dosyasında durur. Klasörün tamamını yeniden kopyalarsanız **bütün noktalar silinir**.
+
+- Kod düzeltmesinde yalnızca değişen **`.pgx`** dosyalarını kopyalayın, `.dtx` dosyasına dokunmayın.
+- Sonra kumandada **Rld.** (Reload) yapın ya da programı kapatıp açın.
+- Noktaları öğretip **Save** yaptıktan sonra uygulamayı **Exp.** ile USB'ye de kaydedin. Yedeğiniz olur.
+
+### 4.4 Bilgisayarı robota bağlama
 
 1. Robotun IP'sine bakın: **Control panel → Controller configuration** (fabrika değeri `192.168.0.254`).
 2. Ağ kablosunu dizüstünden kabinetin **J204** girişine takın.
