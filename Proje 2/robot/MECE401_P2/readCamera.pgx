@@ -1,0 +1,75 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Programs xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://www.staubli.com/robotics/VAL3/Program/2">
+  <Program name="readCamera">
+    <Parameters xmlns="http://www.staubli.com/robotics/VAL3/Param/1">
+      <Parameter name="x_bOk" type="bool" xsi:type="element" use="reference" />
+    </Parameters>
+    <Locals>
+      <Local name="l_nByte" type="num" xsi:type="array" size="1" />
+      <Local name="l_nRx" type="num" xsi:type="array" size="12" />
+      <Local name="l_nLen" type="num" xsi:type="array" size="1" />
+      <Local name="l_nRet" type="num" xsi:type="array" size="1" />
+      <Local name="l_nI" type="num" xsi:type="array" size="1" />
+      <Local name="l_nKey" type="num" xsi:type="array" size="1" />
+      <Local name="l_bGood" type="bool" xsi:type="array" size="1" />
+    </Locals>
+    <Code><![CDATA[begin
+  // Message from the PC, 12 bytes:  P s1..s8 t1 t2 CR
+  //   s = '0' empty / '1' full slot,  t = '0'..'5' particles in the tower
+  // Answer: the same 12 bytes (accepted) or first byte 'E' (rejected)
+  x_bOk=false
+  cls()
+  putln("Bilgisayar bekleniyor...")
+  putln("Esc = iptal")
+  l_nKey=getKey()
+  l_nLen=0
+  while (x_bOk==false)
+    if (getKey()==255)
+      l_nRet=clearBuffer(siPC)
+      return
+    endIf
+    l_nRet=sioGet(siPC,l_nByte)
+    if (l_nRet==1)
+      if (l_nLen<12)
+        l_nRx[l_nLen]=l_nByte
+      endIf
+      l_nLen=l_nLen+1
+      if (l_nByte==13)
+        l_bGood=(l_nLen==12)
+        if (l_bGood==true)
+          l_bGood=(l_nRx[0]==80)
+          for l_nI=1 to 8
+            if (l_nRx[l_nI]!=48 and l_nRx[l_nI]!=49)
+              l_bGood=false
+            endIf
+          endFor
+          for l_nI=9 to 10
+            if (l_nRx[l_nI]<48 or l_nRx[l_nI]>53)
+              l_bGood=false
+            endIf
+          endFor
+        endIf
+        if (l_bGood==true)
+          for l_nI=1 to 8
+            nA[l_nI]=l_nRx[l_nI]-48
+          endFor
+          nB[1]=l_nRx[9]-48
+          nB[2]=l_nRx[10]-48
+          x_bOk=true
+        else
+          l_nRx[0]=69
+          l_nRx[11]=13
+          putln("Hatali mesaj, tekrar gonderin.")
+        endIf
+        l_nRet=sioSet(siPC,l_nRx)
+        delay(0.5)
+        l_nRet=clearBuffer(siPC)
+        l_nLen=0
+      endIf
+    else
+      delay(0.05)
+    endIf
+  endWhile
+end]]></Code>
+  </Program>
+</Programs>

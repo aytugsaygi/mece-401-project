@@ -1,0 +1,65 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Programs xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://www.staubli.com/robotics/VAL3/Program/2">
+  <Program name="start">
+    <Locals>
+      <Local name="l_bOk" type="bool" xsi:type="array" size="1" />
+      <Local name="l_nKey" type="num" xsi:type="array" size="1" />
+    </Locals>
+    <Code><![CDATA[begin
+  // MECE 401 - Lab Project 2: random pick and place (palette A / towers B)
+  userPage()
+  cls()
+  title("MECE401 PROJE 2")
+  call init()
+  call calcPoints(l_bOk)
+  if (l_bOk==false)
+    return
+  endIf
+  call readState(l_bOk)
+  if (l_bOk==false)
+    putln("Iptal edildi.")
+    return
+  endIf
+  call showState()
+  putln("")
+  putln("Tutucu BOS mu? Cevre bos mu?")
+  putln("F1 = BASLA    baska tus = iptal")
+  l_nKey=get()
+  if (l_nKey!=271)
+    putln("Iptal edildi.")
+    return
+  endIf
+
+  // parallel task: listens to the keyboard while the robot moves
+  taskCreate "stopKey",20,keyListener()
+
+  movej(jStart,tTool,mNomSpeed)
+  open(tTool)
+  while (bFinish==false)
+    call checkEnd()
+    if (bFinish==false)
+      if (bStopReq==true)
+        bFinish=true
+        sReason="STOP tusuna basildi"
+      else
+        call selectMove()
+        call showState()
+        if (nProcess==1)
+          call pickNplace(nSlot,nTower)
+        else
+          call pickNback(nSlot,nTower)
+        endIf
+        nCount=nCount+1
+      endIf
+    endIf
+  endWhile
+  movej(jStart,tTool,mNomSpeed)
+  waitEndMove()
+  taskKill("stopKey")
+  nProcess=0
+  call showState()
+  putln("")
+  putln("BITTI: "+sReason)
+end]]></Code>
+  </Program>
+</Programs>

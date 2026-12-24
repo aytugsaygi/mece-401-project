@@ -1,0 +1,22 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Programs xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://www.staubli.com/robotics/VAL3/Program/2">
+  <Program name="drawB">
+    <Code><![CDATA[begin
+  movej(jStart,tPen,mTravel)
+  movej(pBUp,tPen,mTravel)
+  // spine up, short line right, upper arc
+  movel(pB[0],tPen,mDraw)
+  movel(pB[1],tPen,mDraw)
+  movel(pB[2],tPen,mDraw)
+  movec(pB[3],pB[4],tPen,mDraw)
+  // middle line to the spine and back, lower arc, bottom line
+  movel(pB[5],tPen,mDraw)
+  movel(pB[4],tPen,mDraw)
+  movec(pB[7],pB[6],tPen,mDraw)
+  movel(pB[0],tPen,mDraw)
+  movel(pBUp,tPen,mTravel)
+  movej(jStart,tPen,mTravel)
+  waitEndMove()
+end]]></Code>
+  </Program>
+</Programs>

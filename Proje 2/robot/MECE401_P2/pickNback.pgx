@@ -1,0 +1,19 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Programs xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://www.staubli.com/robotics/VAL3/Program/2">
+  <Program name="pickNback">
+    <Parameters xmlns="http://www.staubli.com/robotics/VAL3/Param/1">
+      <Parameter name="x_nSlot" type="num" xsi:type="element" />
+      <Parameter name="x_nTower" type="num" xsi:type="element" />
+    </Parameters>
+    <Locals>
+      <Local name="l_pFrom" type="pointRx" xsi:type="array" size="1" />
+    </Locals>
+    <Code><![CDATA[begin
+  // PROCESS 2: top of a tower -> empty palette slot (tower gets lower)
+  l_pFrom=compose(pB[x_nTower],world,{0,0,nPartH*(nB[x_nTower]-1),0,0,0})
+  call transfer(l_pFrom,pA[x_nSlot])
+  nB[x_nTower]=nB[x_nTower]-1
+  nA[x_nSlot]=1
+end]]></Code>
+  </Program>
+</Programs>

@@ -1,0 +1,48 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Programs xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://www.staubli.com/robotics/VAL3/Program/2">
+  <Program name="readManual">
+    <Parameters xmlns="http://www.staubli.com/robotics/VAL3/Param/1">
+      <Parameter name="x_bOk" type="bool" xsi:type="element" use="reference" />
+    </Parameters>
+    <Locals>
+      <Local name="l_nI" type="num" xsi:type="array" size="1" />
+      <Local name="l_nKey" type="num" xsi:type="array" size="1" />
+    </Locals>
+    <Code><![CDATA[begin
+  x_bOk=false
+  for l_nI=1 to 8
+    cls()
+    put("YUVA ")
+    put(l_nI)
+    putln("  dolu mu?")
+    putln("")
+    putln("F1 = DOLU     F2 = BOS")
+    putln("Esc = iptal")
+    do
+      l_nKey=get()
+      if (l_nKey==255)
+        return
+      endIf
+    until (l_nKey==271 or l_nKey==272)
+    nA[l_nI]=272-l_nKey
+  endFor
+  for l_nI=1 to 2
+    cls()
+    put("KULE ")
+    put(l_nI)
+    putln("  kac parca?")
+    putln("")
+    putln("F1=0  F2=1  F3=2  F4=3  F5=4  F6=5")
+    putln("Esc = iptal")
+    do
+      l_nKey=get()
+      if (l_nKey==255)
+        return
+      endIf
+    until (l_nKey>=271 and l_nKey<=276)
+    nB[l_nI]=l_nKey-271
+  endFor
+  x_bOk=true
+end]]></Code>
+  </Program>
+</Programs>

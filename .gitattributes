@@ -1,0 +1,4 @@
+# robot dosyaları bayt bayt korunur (UTF-8 BOM + CRLF)
+*.pgx -text
+*.pjx -text
+*.dtx -text

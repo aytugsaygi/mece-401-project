@@ -1,0 +1,56 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Programs xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://www.staubli.com/robotics/VAL3/Program/2">
+  <Program name="selectMove">
+    <Locals>
+      <Local name="l_nI" type="num" xsi:type="array" size="1" />
+      <Local name="l_nK" type="num" xsi:type="array" size="1" />
+      <Local name="l_nFull" type="num" xsi:type="array" size="1" />
+    </Locals>
+    <Code><![CDATA[begin
+  // random process, then random slot and random tower for it
+  l_nFull=0
+  for l_nI=1 to 8
+    l_nFull=l_nFull+nA[l_nI]
+  endFor
+  if (l_nFull==0)
+    nProcess=2
+  elseIf (nB[1]+nB[2]==0)
+    nProcess=1
+  else
+    call randInt(2,nProcess)
+  endIf
+
+  if (nProcess==1)
+    // l_nK-th full slot, any tower
+    call randInt(l_nFull,l_nK)
+    for l_nI=1 to 8
+      if (nA[l_nI]==1)
+        l_nK=l_nK-1
+        if (l_nK==0)
+          nSlot=l_nI
+        endIf
+      endIf
+    endFor
+    call randInt(2,nTower)
+  else
+    // a tower that is not empty, l_nK-th empty slot
+    if (nB[1]==0)
+      nTower=2
+    elseIf (nB[2]==0)
+      nTower=1
+    else
+      call randInt(2,nTower)
+    endIf
+    call randInt(8-l_nFull,l_nK)
+    for l_nI=1 to 8
+      if (nA[l_nI]==0)
+        l_nK=l_nK-1
+        if (l_nK==0)
+          nSlot=l_nI
+        endIf
+      endIf
+    endFor
+  endIf
+end]]></Code>
+  </Program>
+</Programs>

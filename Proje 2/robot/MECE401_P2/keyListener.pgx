@@ -1,0 +1,22 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Programs xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://www.staubli.com/robotics/VAL3/Program/2">
+  <Program name="keyListener">
+    <Locals>
+      <Local name="l_nKey" type="num" xsi:type="array" size="1" />
+    </Locals>
+    <Code><![CDATA[begin
+  // runs in parallel with start(): F8 or Esc asks for a stop.
+  // The running process is completed first (see start).
+  l_nKey=getKey()
+  while (bStopReq==false)
+    l_nKey=getKey()
+    if (l_nKey==278 or l_nKey==255)
+      bStopReq=true
+      gotoxy(0,12)
+      put("STOP ALINDI: bu islem bitince duracak")
+    endIf
+    delay(0.05)
+  endWhile
+end]]></Code>
+  </Program>
+</Programs>

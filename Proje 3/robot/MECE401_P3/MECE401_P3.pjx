@@ -1,0 +1,18 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project xmlns="http://www.staubli.com/robotics/VAL3/Project/3">
+  <Parameters version="s7.5.3" stackSize="5000" millimeterUnit="true" />
+  <Programs>
+    <Program file="confirmDraw.pgx" />
+    <Program file="drawA.pgx" />
+    <Program file="drawB.pgx" />
+    <Program file="init.pgx" />
+    <Program file="preparePaths.pgx" />
+    <Program file="readLetter.pgx" />
+    <Program file="start.pgx" />
+    <Program file="stop.pgx" />
+  </Programs>
+  <Database>
+    <Data file="MECE401_P3.dtx" />
+  </Database>
+  <Libraries />
+</Project>

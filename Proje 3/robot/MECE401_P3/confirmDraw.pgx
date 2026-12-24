@@ -1,0 +1,38 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Programs xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://www.staubli.com/robotics/VAL3/Program/2">
+  <Program name="confirmDraw">
+    <Parameters xmlns="http://www.staubli.com/robotics/VAL3/Param/1">
+      <Parameter name="x_nLetter" type="num" xsi:type="element" />
+    </Parameters>
+    <Locals>
+      <Local name="l_nKey" type="num" xsi:type="array" size="1" />
+    </Locals>
+    <Code><![CDATA[begin
+  // no movement without the operator's F1
+  cls()
+  put("HARF: ")
+  putln(chr(x_nLetter))
+  if (bAir==true)
+    putln("Havada deneme: kalem kagida degmez")
+  else
+    putln("GERCEK CIZIM")
+  endIf
+  putln("")
+  putln("Cevre bos mu?")
+  putln("F1 = CIZ      baska tus = vazgec")
+  l_nKey=get()
+  if (l_nKey!=271)
+    sMsg="Vazgecildi."
+    return
+  endIf
+  putln("Ciziliyor...")
+  if (x_nLetter==65)
+    call drawA()
+    sMsg="A bitti."
+  else
+    call drawB()
+    sMsg="B bitti."
+  endIf
+end]]></Code>
+  </Program>
+</Programs>

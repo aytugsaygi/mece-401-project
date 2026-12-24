@@ -1,0 +1,18 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Programs xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://www.staubli.com/robotics/VAL3/Program/2">
+  <Program name="init">
+    <Code><![CDATA[begin
+  mDraw.accel=15
+  mDraw.vel=15
+  mDraw.decel=15
+  mDraw.tvel=30
+  mDraw.rvel=30
+  mDraw.blend=off
+  mTravel=mDraw
+  mTravel.tvel=100
+  // always begin with the rehearsal in the air
+  bAir=true
+  sMsg=""
+end]]></Code>
+  </Program>
+</Programs>

@@ -1,0 +1,39 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Programs xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://www.staubli.com/robotics/VAL3/Program/2">
+  <Program name="init">
+    <Locals>
+      <Local name="l_nT" type="num" xsi:type="array" size="1" />
+      <Local name="l_nI" type="num" xsi:type="array" size="1" />
+      <Local name="l_nDummy" type="num" xsi:type="array" size="1" />
+    </Locals>
+    <Code><![CDATA[begin
+  // speeds: % of nominal joint speed, tvel = max tool speed in mm/s
+  mNomSpeed.accel=20
+  mNomSpeed.vel=20
+  mNomSpeed.decel=20
+  mNomSpeed.tvel=250
+  mNomSpeed.rvel=60
+  mNomSpeed.blend=off
+  mSlow=mNomSpeed
+  mSlow.tvel=40
+  // seconds to wait after the gripper valve switches
+  tTool.otime=0.5
+  tTool.ctime=0.5
+
+  bStopReq=false
+  bFinish=false
+  sReason=""
+  nCount=0
+  nProcess=0
+
+  // random generator seeds taken from the system clock
+  l_nT=roundDown(clock()*1000)
+  nS1=1+(l_nT%30000)
+  nS2=1+((l_nT*7+13)%30000)
+  nS3=1+((l_nT*31+101)%30000)
+  for l_nI=1 to 20
+    call randInt(2,l_nDummy)
+  endFor
+end]]></Code>
+  </Program>
+</Programs>

@@ -1,0 +1,7 @@
+# kişisel bilgi içeren raporlar ve eski dosyalar yalnızca bilgisayarda kalır
+rapor/
+Arsiv/
+kalibrasyon.mat
+__pycache__/
+*.asv
+~$*

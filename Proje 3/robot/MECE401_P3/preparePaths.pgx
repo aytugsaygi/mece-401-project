@@ -1,0 +1,94 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Programs xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://www.staubli.com/robotics/VAL3/Program/2">
+  <Program name="preparePaths">
+    <Parameters xmlns="http://www.staubli.com/robotics/VAL3/Param/1">
+      <Parameter name="x_bOk" type="bool" xsi:type="element" use="reference" />
+    </Parameters>
+    <Locals>
+      <Local name="l_nI" type="num" xsi:type="array" size="1" />
+      <Local name="l_nErr" type="num" xsi:type="array" size="1" />
+      <Local name="l_nZ" type="num" xsi:type="array" size="1" />
+      <Local name="l_pTest" type="pointRx" xsi:type="array" size="1" />
+      <Local name="l_jRes" type="jointRx" xsi:type="array" size="1" />
+    </Locals>
+    <Code><![CDATA[begin
+  // Builds the points of A (60 x 80 mm) and B (35 x 80 mm) on the paper.
+  // Nothing moves here. x_bOk=false: the reason is on the screen.
+  x_bOk=false
+  if (distance(pOrigin,pPaperX)<50 or distance(pOrigin,pPaperY)<50)
+    putln("HATA: pOrigin/pPaperX/pPaperY ogretin")
+    putln("(aralari en az 50 mm olmali)")
+    return
+  endIf
+  if (nClearance<5 or abs(nPenZ)>2)
+    putln("HATA: nClearance>=5, nPenZ -2..2 olmali")
+    return
+  endIf
+  // paper frame: origin = lower left corner, X right, Y up, Z out of the paper
+  l_nErr=setFrame(pOrigin,pPaperX,pPaperY,fPaper)
+  if (l_nErr!=0)
+    putln("HATA: 3 kagit noktasi ayni hizada")
+    return
+  endIf
+  // the pen must lift upwards; otherwise X and Y were swapped
+  l_pTest=compose(pOrigin,fPaper,{0,0,nClearance,0,0,0})
+  if (l_pTest.trsf.z<pOrigin.trsf.z+nClearance*0.5)
+    putln("HATA: kagit yonu ters.")
+    putln("pPaperX SAGDA, pPaperY YUKARIDA olmali")
+    return
+  endIf
+
+  l_nZ=nPenZ
+  if (bAir==true)
+    l_nZ=nClearance
+  endIf
+  pA[0]=compose(pOrigin,fPaper,{0,0,l_nZ,0,0,0})
+  pA[1]=compose(pOrigin,fPaper,{30,80,l_nZ,0,0,0})
+  pA[2]=compose(pOrigin,fPaper,{60,0,l_nZ,0,0,0})
+  pA[3]=compose(pOrigin,fPaper,{15,40,l_nZ,0,0,0})
+  pA[4]=compose(pOrigin,fPaper,{45,40,l_nZ,0,0,0})
+
+  pB[0]=compose(pOrigin,fPaper,{0,0,l_nZ,0,0,0})
+  pB[1]=compose(pOrigin,fPaper,{0,80,l_nZ,0,0,0})
+  pB[2]=compose(pOrigin,fPaper,{15,80,l_nZ,0,0,0})
+  pB[3]=compose(pOrigin,fPaper,{35,60,l_nZ,0,0,0})
+  pB[4]=compose(pOrigin,fPaper,{15,40,l_nZ,0,0,0})
+  pB[5]=compose(pOrigin,fPaper,{0,40,l_nZ,0,0,0})
+  pB[6]=compose(pOrigin,fPaper,{15,0,l_nZ,0,0,0})
+  pB[7]=compose(pOrigin,fPaper,{35,20,l_nZ,0,0,0})
+
+  pAUp[0]=compose(pA[0],fPaper,{0,0,nClearance,0,0,0})
+  pAUp[1]=compose(pA[2],fPaper,{0,0,nClearance,0,0,0})
+  pAUp[2]=compose(pA[3],fPaper,{0,0,nClearance,0,0,0})
+  pAUp[3]=compose(pA[4],fPaper,{0,0,nClearance,0,0,0})
+  pBUp=compose(pB[0],fPaper,{0,0,nClearance,0,0,0})
+
+  // the start position must be higher than the lifted pen
+  l_pTest=jointToPoint(tPen,world,jStart)
+  if (l_pTest.trsf.z<pAUp[0].trsf.z+20)
+    putln("HATA: jStart cok alcak, yukarida ogretin")
+    return
+  endIf
+  // can the arm reach every point? (checked before anything moves)
+  for l_nI=0 to 7
+    if (pointToJoint(tPen,jStart,pB[l_nI],l_jRes)==false)
+      putln("HATA: B harfi erisim disinda")
+      return
+    endIf
+  endFor
+  for l_nI=0 to 4
+    if (pointToJoint(tPen,jStart,pA[l_nI],l_jRes)==false)
+      putln("HATA: A harfi erisim disinda")
+      return
+    endIf
+  endFor
+  for l_nI=0 to 3
+    if (pointToJoint(tPen,jStart,pAUp[l_nI],l_jRes)==false)
+      putln("HATA: kalkis noktasi erisim disinda")
+      return
+    endIf
+  endFor
+  x_bOk=true
+end]]></Code>
+  </Program>
+</Programs>

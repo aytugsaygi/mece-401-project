@@ -1,0 +1,64 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Programs xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://www.staubli.com/robotics/VAL3/Program/2">
+  <Program name="start">
+    <Locals>
+      <Local name="l_nKey" type="num" xsi:type="array" size="1" />
+      <Local name="l_nLetter" type="num" xsi:type="array" size="1" />
+      <Local name="l_bOk" type="bool" xsi:type="array" size="1" />
+    </Locals>
+    <Code><![CDATA[begin
+  // MECE 401 - Lab Project 3: draw the letter recognised by the PC
+  userPage()
+  cls()
+  title("MECE401 PROJE 3")
+  call init()
+  call preparePaths(l_bOk)
+  if (l_bOk==false)
+    return
+  endIf
+  l_nKey=0
+  while (l_nKey!=278)
+    cls()
+    if (bAir==true)
+      putln("MOD: HAVADA DENEME (kalem degmez)")
+    else
+      putln("MOD: GERCEK CIZIM (kalem kagitta)")
+    endIf
+    putln("")
+    putln("F1 = bilgisayardan harf bekle")
+    putln("F2 = elle A     F3 = elle B")
+    putln("F5 = mod degistir")
+    putln("F8 = cikis")
+    putln("")
+    putln(sMsg)
+    l_nKey=get()
+    l_nLetter=0
+    switch l_nKey
+      case 271
+        call readLetter(l_nLetter)
+      break
+      case 272
+        l_nLetter=65
+      break
+      case 273
+        l_nLetter=66
+      break
+      case 275
+        bAir=!bAir
+        call preparePaths(l_bOk)
+        if (l_bOk==false)
+          return
+        endIf
+      break
+      default
+      break
+    endSwitch
+    if (l_nLetter!=0)
+      call confirmDraw(l_nLetter)
+    endIf
+  endWhile
+  cls()
+  putln("Program bitti.")
+end]]></Code>
+  </Program>
+</Programs>

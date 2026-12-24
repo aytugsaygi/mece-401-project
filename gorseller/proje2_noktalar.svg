@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 470" font-family="Arial, sans-serif">
+<rect width="860" height="470" fill="#ffffff"/>
+<text x="20" y="32" font-size="20" font-weight="bold" fill="#1b2430">Proje 2: robota öğretilecek 6 yer (masaya üstten bakış)</text>
+<rect x="30" y="70" width="450" height="240" rx="12" fill="#e8ebef" stroke="#8a94a3" stroke-width="2"/>
+<text x="46" y="98" font-size="16" font-weight="bold" fill="#1b2430">SEKTÖR A (palet)</text>
+<g stroke="#8a94a3" stroke-width="2" fill="#ffffff">
+<circle cx="195" cy="165" r="30"/><circle cx="295" cy="165" r="30"/><circle cx="395" cy="165" r="30"/>
+<circle cx="195" cy="255" r="30"/><circle cx="295" cy="255" r="30"/></g>
+<g fill="#f08a24" stroke="#a85708" stroke-width="3"><circle cx="95" cy="165" r="30"/><circle cx="95" cy="255" r="30"/><circle cx="395" cy="255" r="30"/></g>
+<g font-size="22" font-weight="bold" text-anchor="middle" fill="#1b2430">
+<text x="95" y="173">8</text><text x="195" y="173">7</text><text x="295" y="173">6</text><text x="395" y="173">5</text>
+<text x="95" y="263">1</text><text x="195" y="263">2</text><text x="295" y="263">3</text><text x="395" y="263">4</text></g>
+<rect x="540" y="70" width="290" height="240" rx="12" fill="#e8ebef" stroke="#8a94a3" stroke-width="2"/>
+<text x="556" y="98" font-size="16" font-weight="bold" fill="#1b2430">SEKTÖR B (kuleler)</text>
+<g fill="#f08a24" stroke="#a85708" stroke-width="3"><circle cx="620" cy="200" r="32"/><circle cx="750" cy="200" r="32"/></g>
+<g font-size="20" font-weight="bold" text-anchor="middle" fill="#1b2430"><text x="620" y="207">T1</text><text x="750" y="207">T2</text></g>
+<g font-size="15" font-weight="bold" text-anchor="middle" fill="#a11d1d">
+<text x="95" y="126">pSlot8</text><text x="95" y="303">pSlot1</text><text x="395" y="303">pSlot4</text><text x="620" y="256">pTower1</text><text x="750" y="256">pTower2</text></g>
+<g font-size="16" fill="#1b2430">
+<text x="30" y="350">Turuncu yerleri öğretirsiniz. Beyaz yuvaları (2, 3, 5, 6, 7) program kendisi hesaplar.</text>
+<text x="30" y="378">pTower1 ve pTower2: kulenin EN ALTTAKİ parçasının yeri.</text>
+<text x="30" y="406">6. yer jStart: kolun başlangıç duruşu. Masanın üstünde, 5 parçalık kuleden daha yüksekte.</text>
+<text x="30" y="434">Hepsini tutucuda BİR PARÇA varken öğretin: parça zemine değdiği anda "Here".</text></g>
+</svg>

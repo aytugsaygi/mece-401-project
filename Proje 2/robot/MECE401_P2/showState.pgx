@@ -1,0 +1,51 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Programs xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://www.staubli.com/robotics/VAL3/Program/2">
+  <Program name="showState">
+    <Locals>
+      <Local name="l_nI" type="num" xsi:type="array" size="1" />
+    </Locals>
+    <Code><![CDATA[begin
+  cls()
+  put("Biten islem: ")
+  putln(nCount)
+  put("Palet  ")
+  for l_nI=8 to 5 step -1
+    put(l_nI)
+    if (nA[l_nI]==1)
+      put("[X] ")
+    else
+      put("[ ] ")
+    endIf
+  endFor
+  putln("")
+  put("       ")
+  for l_nI=1 to 4
+    put(l_nI)
+    if (nA[l_nI]==1)
+      put("[X] ")
+    else
+      put("[ ] ")
+    endIf
+  endFor
+  putln("")
+  put("Kule 1: ")
+  put(nB[1])
+  put("    Kule 2: ")
+  putln(nB[2])
+  if (nProcess==1)
+    put("ISLEM 1: yuva ")
+    put(nSlot)
+    put(" -> kule ")
+    putln(nTower)
+  elseIf (nProcess==2)
+    put("ISLEM 2: kule ")
+    put(nTower)
+    put(" -> yuva ")
+    putln(nSlot)
+  endIf
+  if (nProcess!=0)
+    putln("F8 veya Esc = islem bitince DUR")
+  endIf
+end]]></Code>
+  </Program>
+</Programs>

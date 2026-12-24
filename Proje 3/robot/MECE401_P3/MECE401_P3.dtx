@@ -1,0 +1,64 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Database xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://www.staubli.com/robotics/VAL3/Data/2">
+  <Datas>
+    <Data name="jStart" access="private" xsi:type="array" type="jointRx" size="1" />
+    <Data name="pOrigin" access="private" xsi:type="array" type="pointRx" size="1">
+      <Value key="0" fatherId="world[0]" />
+    </Data>
+    <Data name="pPaperX" access="private" xsi:type="array" type="pointRx" size="1">
+      <Value key="0" fatherId="world[0]" />
+    </Data>
+    <Data name="pPaperY" access="private" xsi:type="array" type="pointRx" size="1">
+      <Value key="0" fatherId="world[0]" />
+    </Data>
+    <Data name="nClearance" access="private" xsi:type="array" type="num" size="1">
+      <Value key="0" value="20" />
+    </Data>
+    <Data name="nPenZ" access="private" xsi:type="array" type="num" size="1">
+      <Value key="0" value="0" />
+    </Data>
+    <Data name="fPaper" access="private" xsi:type="array" type="frame" size="1">
+      <Value key="0" fatherId="world[0]" />
+    </Data>
+    <Data name="tPen" access="private" xsi:type="array" type="tool" size="1">
+      <Value key="0" fatherId="flange[0]" ioLink="valve1" />
+    </Data>
+    <Data name="mDraw" access="private" xsi:type="array" type="mdesc" size="1" />
+    <Data name="mTravel" access="private" xsi:type="array" type="mdesc" size="1" />
+    <Data name="pA" access="private" xsi:type="array" type="pointRx" size="5">
+      <Value key="0" fatherId="world[0]" />
+      <Value key="1" fatherId="world[0]" />
+      <Value key="2" fatherId="world[0]" />
+      <Value key="3" fatherId="world[0]" />
+      <Value key="4" fatherId="world[0]" />
+    </Data>
+    <Data name="pB" access="private" xsi:type="array" type="pointRx" size="8">
+      <Value key="0" fatherId="world[0]" />
+      <Value key="1" fatherId="world[0]" />
+      <Value key="2" fatherId="world[0]" />
+      <Value key="3" fatherId="world[0]" />
+      <Value key="4" fatherId="world[0]" />
+      <Value key="5" fatherId="world[0]" />
+      <Value key="6" fatherId="world[0]" />
+      <Value key="7" fatherId="world[0]" />
+    </Data>
+    <Data name="pAUp" access="private" xsi:type="array" type="pointRx" size="4">
+      <Value key="0" fatherId="world[0]" />
+      <Value key="1" fatherId="world[0]" />
+      <Value key="2" fatherId="world[0]" />
+      <Value key="3" fatherId="world[0]" />
+    </Data>
+    <Data name="pBUp" access="private" xsi:type="array" type="pointRx" size="1">
+      <Value key="0" fatherId="world[0]" />
+    </Data>
+    <Data name="bAir" access="private" xsi:type="array" type="bool" size="1">
+      <Value key="0" value="true" />
+    </Data>
+    <Data name="sMsg" access="private" xsi:type="array" type="string" size="1">
+      <Value key="0" value="" />
+    </Data>
+    <Data name="siPC" access="private" xsi:type="array" type="sio" size="1">
+      <Value key="0" link="Socket\MECE401" />
+    </Data>
+  </Datas>
+</Database>

@@ -1,0 +1,43 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Programs xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://www.staubli.com/robotics/VAL3/Program/2">
+  <Program name="transfer">
+    <Parameters xmlns="http://www.staubli.com/robotics/VAL3/Param/1">
+      <Parameter name="x_pFrom" type="pointRx" xsi:type="element" />
+      <Parameter name="x_pTo" type="pointRx" xsi:type="element" />
+    </Parameters>
+    <Locals>
+      <Local name="l_pUp" type="pointRx" xsi:type="array" size="1" />
+      <Local name="l_pNear" type="pointRx" xsi:type="array" size="1" />
+    </Locals>
+    <Code><![CDATA[begin
+  // One complete pick and place. Vertical moves are along world Z.
+  // open() and close() wait until the arm has stopped.
+  l_pUp=x_pFrom
+  l_pUp.trsf.z=nZSafe
+  l_pNear=compose(x_pFrom,world,{0,0,30,0,0,0})
+  if (nCount==0)
+    // first move comes from jStart
+    movej(l_pUp,tTool,mNomSpeed)
+  else
+    movel(l_pUp,tTool,mNomSpeed)
+  endIf
+  movel(l_pNear,tTool,mNomSpeed)
+  movel(x_pFrom,tTool,mSlow)
+  close(tTool)
+  movel(l_pNear,tTool,mSlow)
+  movel(l_pUp,tTool,mNomSpeed)
+
+  l_pUp=x_pTo
+  l_pUp.trsf.z=nZSafe
+  l_pNear=compose(x_pTo,world,{0,0,30,0,0,0})
+  movel(l_pUp,tTool,mNomSpeed)
+  movel(l_pNear,tTool,mNomSpeed)
+  // release 1 mm above so that the part is not pressed down
+  movel(compose(x_pTo,world,{0,0,1,0,0,0}),tTool,mSlow)
+  open(tTool)
+  movel(l_pNear,tTool,mSlow)
+  movel(l_pUp,tTool,mNomSpeed)
+  waitEndMove()
+end]]></Code>
+  </Program>
+</Programs>

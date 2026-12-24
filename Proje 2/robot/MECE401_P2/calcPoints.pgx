@@ -1,0 +1,94 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Programs xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://www.staubli.com/robotics/VAL3/Program/2">
+  <Program name="calcPoints">
+    <Parameters xmlns="http://www.staubli.com/robotics/VAL3/Param/1">
+      <Parameter name="x_bOk" type="bool" xsi:type="element" use="reference" />
+    </Parameters>
+    <Locals>
+      <Local name="l_nI" type="num" xsi:type="array" size="1" />
+      <Local name="l_nK" type="num" xsi:type="array" size="1" />
+      <Local name="l_nErr" type="num" xsi:type="array" size="1" />
+      <Local name="l_nDx" type="num" xsi:type="array" size="1" />
+      <Local name="l_nDy" type="num" xsi:type="array" size="1" />
+      <Local name="l_nTop" type="num" xsi:type="array" size="1" />
+      <Local name="l_pTest" type="pointRx" xsi:type="array" size="1" />
+    </Locals>
+    <Code><![CDATA[begin
+  // Turns the 5 taught points into 8 slots, 2 towers and a safe height.
+  // Nothing moves here. x_bOk=false: the reason is on the screen.
+  x_bOk=false
+  if (nPartH<=0)
+    putln("HATA: nPartH (parca boyu, mm) girin.")
+    return
+  endIf
+  if (distance(pSlot1,pSlot4)<30 or distance(pSlot1,pSlot8)<15)
+    putln("HATA: pSlot1/pSlot4/pSlot8 ogretilmemis")
+    return
+  endIf
+  if (distance(pTower1,pTower2)<20 or distance(pSlot1,pTower1)<20)
+    putln("HATA: pTower1/pTower2 ogretilmemis")
+    return
+  endIf
+  // palette frame: origin slot 1, X towards slot 4, Y towards slot 8
+  l_nErr=setFrame(pSlot1,pSlot4,pSlot8,fPallet)
+  if (l_nErr!=0)
+    putln("HATA: palet noktalari ayni hizada")
+    return
+  endIf
+  l_nDx=distance(pSlot1,pSlot4)/3
+  l_nDy=distance(pSlot1,pSlot8)
+  //   8 7 6 5
+  //   1 2 3 4
+  for l_nI=1 to 4
+    pA[l_nI]=compose(pSlot1,fPallet,{l_nDx*(l_nI-1),0,0,0,0,0})
+    pA[9-l_nI]=compose(pSlot1,fPallet,{l_nDx*(l_nI-1),l_nDy,0,0,0,0})
+  endFor
+  pB[1]=pTower1
+  pB[2]=pTower2
+
+  // all sideways travel happens above the tallest possible tower
+  l_nTop=pB[1].trsf.z
+  if (pB[2].trsf.z>l_nTop)
+    l_nTop=pB[2].trsf.z
+  endIf
+  for l_nI=1 to 8
+    if (pA[l_nI].trsf.z>l_nTop)
+      l_nTop=pA[l_nI].trsf.z
+    endIf
+  endFor
+  nZSafe=l_nTop+5*nPartH+nClear
+
+  // the start position must be above that height
+  l_pTest=jointToPoint(tTool,world,jStart)
+  if (l_pTest.trsf.z<nZSafe-1)
+    putln("HATA: jStart cok alcak.")
+    put("En az z=")
+    putln(roundUp(nZSafe))
+    put("Su an z=")
+    putln(roundDown(l_pTest.trsf.z))
+    return
+  endIf
+
+  // can the arm reach every position? (checked before anything moves)
+  for l_nI=1 to 8
+    call reachable(pA[l_nI],x_bOk)
+    if (x_bOk==false)
+      put("HATA: erisilemiyor, yuva ")
+      putln(l_nI)
+      return
+    endIf
+  endFor
+  for l_nI=1 to 2
+    for l_nK=0 to 4
+      l_pTest=compose(pB[l_nI],world,{0,0,nPartH*l_nK,0,0,0})
+      call reachable(l_pTest,x_bOk)
+      if (x_bOk==false)
+        put("HATA: erisilemiyor, kule ")
+        putln(l_nI)
+        return
+      endIf
+    endFor
+  endFor
+end]]></Code>
+  </Program>
+</Programs>

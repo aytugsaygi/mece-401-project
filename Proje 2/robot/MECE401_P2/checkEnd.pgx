@@ -1,0 +1,32 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Programs xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://www.staubli.com/robotics/VAL3/Program/2">
+  <Program name="checkEnd">
+    <Locals>
+      <Local name="l_nI" type="num" xsi:type="array" size="1" />
+      <Local name="l_nSum" type="num" xsi:type="array" size="1" />
+    </Locals>
+    <Code><![CDATA[begin
+  // the three end conditions of the project
+  l_nSum=0
+  for l_nI=1 to 8
+    l_nSum=l_nSum+nA[l_nI]
+  endFor
+  if (nB[1]+nB[2]>=7)
+    bFinish=true
+    sReason="Sektor B = 7 parca"
+  elseIf (nB[1]>=5)
+    bFinish=true
+    sReason="Kule 1 = 5 parca"
+  elseIf (nB[2]>=5)
+    bFinish=true
+    sReason="Kule 2 = 5 parca"
+  elseIf (l_nSum>=6)
+    bFinish=true
+    sReason="Sektor A = 6 parca"
+  elseIf (l_nSum+nB[1]+nB[2]==0)
+    bFinish=true
+    sReason="hic parca yok"
+  endIf
+end]]></Code>
+  </Program>
+</Programs>
