@@ -49,11 +49,12 @@ Sistem üç parçadan oluşur:
 ## 1. Güvenlik: önce bunu okuyun
 
 1. Robotu **laboratuvar sorumlusu yanınızdayken** çalıştırın.
-2. Kol güçlüyken **kimse kolun uzanabileceği alana girmez** (yaklaşık 1,5 m).
+2. Kol güçlüyken **kimse kolun uzanabileceği alana girmez** (yaklaşık 1,5 m). Tek istisna: manuel modda, en düşük hızda, **kumandayı elinde tutan kişi** nokta öğretirken yaklaşabilir. Elini tutucuyla masa arasına sokmaz.
 3. Bir kişinin tek işi **kırmızı acil durdurma butonunun** başında beklemektir.
 4. İlk çalıştırma her zaman **manuel modda ve en düşük hızda** yapılır.
 5. Bir şey ters giderse: **Move/Hold tuşunu bırakın** (kol durur). Yetmezse kırmızı butona basın.
 6. Öğrettiğiniz bir noktayı değiştirdiyseniz yine en yavaş hızdan başlayın.
+7. **Her Run'dan önce kolu elle yukarı kaldırın** (`Z+`). Program ilk iş olarak `jStart` duruşuna gider. Kol kulelerin arasında ya da kağıdın dibindeyse yolda çarpabilir.
 
 ---
 
@@ -85,6 +86,8 @@ Robottaki programın **aynısını** bilgisayarda çalıştırır. Kumandanın e
 
 Kodda bir şey değiştirdiyseniz `python test_projeler.py` yazın. En sonda `TUM TESTLER GECTI` görmelisiniz.
 
+**Yalnızca simülasyonları göstermek için:** MATLAB'da üstteki klasör çubuğundan `Proje 2/simulasyon` klasörünü açıp `main` yazın ya da `Proje 3/simulasyon` klasörünü açıp `LetterRecognition` yazın (bu ikincisi kamera ister).
+
 ### 2.4 SRS varsa (isteğe bağlı, önerilir)
 
 Laboratuvardaki bilgisayarda SRS varsa kodu Stäubli'nin kendi denetleyicisinden geçirin:
@@ -97,11 +100,11 @@ Laboratuvardaki bilgisayarda SRS varsa kodu Stäubli'nin kendi denetleyicisinden
 
 ### 2.5 Laboratuvara götürülecekler
 
-- [ ] İçinde `MECE401_P2` ve `MECE401_P3` klasörleri olan **USB bellek** (FAT32, tercihen 2 GB veya altı)
+- [ ] İçinde `MECE401_P2` ve `MECE401_P3` klasörleri olan **USB bellek**: FAT32, tercihen 2 GB veya altı. Biçimlendirmek için: Bu Bilgisayar → belleğe sağ tık → Biçimlendir → FAT32 (**içindeki her şey silinir**).
 - [ ] MATLAB kurulu dizüstü ve şarj aleti
 - [ ] **Ağ (ethernet) kablosu**, gerekiyorsa USB-ethernet çevirici
 - [ ] Cetvel veya kumpas
-- [ ] Proje 2: en az **7 eş silindir parça**, 8 yuvalı palet
+- [ ] Proje 2: en az **7 eş silindir parça**, 8 yuvalı palet (2 sıra × 4 yuva, **yuva aralıkları eşit**)
 - [ ] Proje 3: keçeli kalem, A4 kağıt, **bant**, harf yazılı kağıtlar
 
 ### 2.6 Laboratuvar sorumlusuna sorulacaklar
@@ -109,7 +112,7 @@ Laboratuvardaki bilgisayarda SRS varsa kodu Stäubli'nin kendi denetleyicisinden
 1. Robotun **IP adresi** nedir?
 2. Tutucu hangi **valfe** bağlı? (Kod `valve1` varsayar.)
 3. Tutucu bizim **parçayı ve kalemi** tutabiliyor mu? Hava basıncı açık mı?
-4. Kabinetteki **VAL3 sürümü** nedir? (Kod s7 içindir. Sürüm 8, yani CS9 kabinet ise dosyaların SRS ile çevrilmesi gerekir.)
+4. Kabinetteki **VAL3 sürümü** nedir? Kumandada Control panel'de de yazar. Kod **s7** içindir. s8 (CS9 kabinet) ise dosyaların SRS ile çevrilmesi gerekir. s6 ise bu dosyalar açılmaz.
 
 ---
 
@@ -130,6 +133,8 @@ Laboratuvardaki bilgisayarda SRS varsa kodu Stäubli'nin kendi denetleyicisinden
 | **F1 … F8** | Ekranın altında, üstlerinde yazan işi yapar |
 | **1, 2, 3 (beyaz tuşlar)** | Valfleri, yani tutucuyu elle açıp kapatır |
 | **Menu / User / Esc / Return** | Ana menü / programın ekranı / geri / onay |
+| **Ok tuşları** | Listelerde gezer. Sağ ok `+` olan satırı açar, sol ok kapatır. |
+| **Shift** | **Rakamlar ve eksi işareti Shift ile yazılır.** Shift'siz basarsanız harf çıkar. |
 
 ### 3.2 Robotu açma
 
@@ -149,7 +154,11 @@ Onay butonu hep yarıya basılıyken:
 - **Düz hareket:** **Frame** tuşu → `X`, `Y`, `Z` tuşları kolu masaya göre düz götürür. `Z+` yukarı, `Z−` aşağıdır.
 - **Hız:** Masaya yaklaşırken en düşüğe indirin.
 
-**Tutucuyu dik aşağı çevirme:** Frame modunda ekrandaki `RX`, `RY` değerlerine bakın. `RX` = 180 (veya −180) ve `RY` = 0 olana kadar RX ve RY tuşlarıyla düzeltin.
+**Tutucuyu dik aşağı çevirme:**
+
+1. **Joint** moduyla kolu, tutucu gözle bakınca aşağı bakacak hale getirin. Çevresi boş ve yüksekte olsun.
+2. Kolay yol: **Point** tuşu → **Mode** menüsüyle **Align** seçin → **Move/Hold** tuşunu basılı tutun. Kol, ucunu yerinde tutup en yakın eksene hizalar, yani tam dik olur.
+3. Kontrol: **Frame** moduna geçin. `RX` = 180 (veya −180) ve `RY` = 0 yazmalı. Yazmıyorsa RX ve RY tuşlarıyla düzeltin.
 
 > **Altın kural:** Tutucuyu bir kez dik aşağı çevirdikten sonra, bütün noktaları öğretirken **RX, RY, RZ tuşlarına bir daha dokunmayın**. Yalnızca X, Y, Z kullanın. Böylece tutucunun boyunu (TCP) ayrıca ölçmeniz de gerekmez.
 
@@ -181,11 +190,11 @@ Bilgisayardan gelen mesaj bu "kapıdan" girer. İki proje de aynı kapıyı kull
 1. USB belleğin **ana dizininde** `MECE401_P2` ve `MECE401_P3` klasörleri olsun. İçlerindeki dosyaları tek tek değil, **klasörü bütün olarak** kopyalayın.
 2. Belleği kabinetin USB girişine takın.
 3. **Main menu → Application manager → Open** → disk olarak **USB** → `MECE401_P2` → **OK**.
-4. Programın adı üzerindeyken **Exp.** (Export) → hedef olarak **Disk** seçin → **OK**. Program artık robotun içinde.
+4. Programın adı üzerindeyken **Exp.** (Export) → hedef olarak **Disk** seçin, adı değiştirmeyin → **OK**. Program artık robotun içinde.
 5. USB'den açtığınızı **Clo.** (Close) ile kapatın. Belleği çıkarın.
 6. **Open** → **Disk** → `MECE401_P2` → **OK**. **Bundan sonra hep Disk'tekini kullanın.**
 
-`MECE401_P3` için de aynısını yapın.
+`MECE401_P3` için de aynısını yapın. Çalışırken **aynı anda yalnızca bir program açık olsun**: Proje 3'e geçerken Proje 2'yi **Clo.** ile kapatın.
 
 ### 4.3 USB yerine ağ kablosuyla yükleme (SRS ya da FileZilla)
 
@@ -194,8 +203,8 @@ Bilgisayardan gelen mesaj bu "kapıdan" girer. İki proje de aynı kapıyı kull
 **SRS ile.** Aktarma için USB lisans anahtarı (dongle) gerekmez. Anahtar yalnızca SRS'in içinde kod düzenleyip **kaydetmek** için gerekir.
 
 1. `MECE401_P2` ve `MECE401_P3` klasörlerini SRS hücresinin `usr\usrapp` klasörüne kopyalayın ([2.4](#24-srs-varsa-isteğe-bağlı-önerilir)).
-2. **Transfer Manager**'ı açın. Robotun IP'sini yazın. Kullanıcı `default`, şifre boş (okul değiştirmediyse).
-3. İki uygulamayı seçip **bilgisayardan robota** gönderin.
+2. Üstteki **Home** şeridinden **Transfer Manager**'ı açın. Robotun IP'sini yazın. Kullanıcı `default`, şifre boş (okul değiştirmediyse).
+3. Solda bilgisayar, sağda robot görünür. **Soldaki** iki uygulamayı işaretleyin, oku **soldan sağa** çevirin, **Transfer**'e basın.
 
 **SRS yoksa FileZilla ile** (ücretsiz, lisanssız): sunucu = robotun IP'si, kullanıcı `default`, şifre boş, port `21`. İki klasörü `/usr/usrapp` içine sürükleyin.
 
@@ -220,6 +229,8 @@ Bilgisayardan gelen mesaj bu "kapıdan" girer. İki proje de aynı kapıyı kull
 4. Komut satırına `ping 192.168.0.254` yazın. **"Reply / Yanıt"** görüyorsanız bağlantı tamam.
 5. `Proje 2/pc/ayarlar.m` ve `Proje 3/pc/ayarlar.m` içindeki `robotIP` değerini robotun IP'si yapın.
 
+6. Bağlantıyı kamerasız denemek için: robotta Proje 3'ü açıp **F1** ile "harf bekleniyor" ekranına gelin. MATLAB'da `Proje 3/pc` klasöründe şunu yazın: `robotaHarf(ayarlar().robotIP, 5000, 'A')`. Kumandada **HARF: A** çıkarsa her şey tamamdır.
+
 > Bağlantı kurulamazsa sunum yanmaz: iki programda da **elle giriş** seçeneği var.
 
 ---
@@ -230,11 +241,11 @@ Bilgisayardan gelen mesaj bu "kapıdan" girer. İki proje de aynı kapıyı kull
 
 ### İlk çalıştırma: manuel mod (her zaman önce bu)
 
-1. Kolu elle, etrafında hiçbir şey olmayan **yüksek** bir yere getirin.
+1. Kolu elle, etrafında hiçbir şey olmayan **yüksek** bir yere getirin. **Bunu her Run'dan önce yapın**, çünkü program önce `jStart`'a gider.
 2. Hızı en düşüğe indirin (%1-%5).
 3. **Application manager**'da programı seçin → **Run** → **OK**.
 4. **User** tuşuna basın: programın ekranı gelir. Tuş beklediğinde F1, F2… ile yanıtlayın.
-5. Onay butonu yarıya basılı ve kol güçlüyken **Move/Hold tuşunu basılı tutun**. Kol yalnızca bastığınız sürece hareket eder. **Bırakınca durur, basınca kaldığı yerden devam eder.**
+5. Onay butonu yarıya basılı ve kol güçlüyken **Move/Hold tuşunu basılı tutun**. Kol yalnızca bastığınız sürece hareket eder. **Bırakınca durur, basınca kaldığı yerden devam eder.** Onay butonunu bırakırsanız kolun gücü de kesilir: gücü yeniden verip Move/Hold'a basın.
 6. Kol yanlış yere gidiyorsa Move/Hold'u bırakın, **Stop** ile programı kesin ve noktayı yeniden öğretin.
 
 ### Sorunsuz bitince: yerel (local) mod
@@ -247,6 +258,12 @@ Bilgisayardan gelen mesaj bu "kapıdan" girer. İki proje de aynı kapıyı kull
 
 > Güç kesilip geri geldiyse Move/Hold'a iki kez basmak gerekir: ilki kolu kaldığı yere yavaşça götürür, ikincisi programı sürdürür.
 
+### Program yarıda kesildiyse (Stop, hata, acil durdurma)
+
+1. Kol güçlüyken `Z+` ile **dümdüz yukarı** çıkın. Önce yana gitmeyin.
+2. Tutucuda parça kaldıysa altına elinizi değil, bir kutu koyup beyaz **1** tuşuyla bıraktırın. Parçayı bir yuvaya elle yerleştirin. (Proje 3'te kalem tutucuda kalsın.)
+3. Programı **Run** ile baştan başlatın. Proje 2'de başlangıç durumunu yeniden girersiniz, program eski durumu hatırlamaz.
+
 ---
 
 ## 6. PROJE 2, baştan sona
@@ -257,7 +274,8 @@ Bilgisayardan gelen mesaj bu "kapıdan" girer. İki proje de aynı kapıyı kull
 
 1. Paleti ve kule yerlerini robotun rahat uzanacağı bir yere koyun ve **bantlayın**. Oynarsa noktaları yeniden öğretirsiniz.
 2. Kule 1 ile Kule 2 arasında ve kulelerle palet arasında **tutucunun açık parmaklarının sığacağı kadar** boşluk bırakın.
-3. Bir parçanın **boyunu (mm)** ölçün. En doğrusu: 5 parçayı üst üste koyup ölçün, 5'e bölün.
+3. Paletin 4 yuvası arasındaki mesafe **eşit** ve iki sıra **paralel** olmalı. Program yalnızca köşelerden hesap yaptığı için ara yuvaları buna göre bulur.
+4. Bir parçanın **boyunu (mm)** ölçün. En doğrusu: 5 parçayı üst üste koyup ölçün, 5'e bölün.
 
 ### 6.2 Noktaları öğretme
 
@@ -267,8 +285,10 @@ Paletin hangi köşesine "1" diyeceğinizi siz seçersiniz. Önemli olan sıra: 
 
 **Hazırlık (bir kez):**
 
-1. Kola güç verin, tutucuyu dik aşağı çevirin ([3.3](#33-kolu-elle-hareket-ettirme)).
-2. Beyaz **1** tuşuyla tutucuyu açın, araya bir parça koyun, yine **1** ile kapatın. Parça düz ve ortada dursun.
+1. **Application manager**'da `MECE401_P2` programını **açın** (çalıştırmayın). Açık değilse noktalar listede görünmez.
+2. Kola güç verin, tutucuyu dik aşağı çevirin ([3.3](#33-kolu-elle-hareket-ettirme)).
+3. Hareket ekranında **Sel.** menüsünden tool olarak `tTool`, frame olarak `world` seçin.
+4. Beyaz **1** tuşuyla tutucuyu açın, araya bir parça koyun, yine **1** ile kapatın. Parça düz ve ortada dursun.
 
 **Beş kartezyen nokta** (`pSlot1`, `pSlot4`, `pSlot8`, `pTower1`, `pTower2`). Her biri için:
 
@@ -288,7 +308,9 @@ Paletin hangi köşesine "1" diyeceğinizi siz seçersiniz. Önemli olan sıra: 
 1. **Application manager → MECE401_P2 → Global data → num → `nPartH`** → **Return**.
 2. Ölçtüğünüz boyu mm olarak yazın (örneğin `40`) → **Return** → **OK**. Bu değer 0 iken program çalışmaz.
 
-**Kaydedin: Save.** Kaydetmezseniz robot kapanınca hepsi silinir.
+**Kaydedin: Save** (hareket ekranında ve Application manager'da vardır). Kaydetmezseniz robot kapanınca hepsi silinir.
+
+**Bitince tutucudaki parçayı çıkarın** (beyaz **1**).
 
 ### 6.3 Kamerayı hazırlama (kalibrasyon, bir kez)
 
@@ -297,7 +319,7 @@ Kamera başlangıçta hangi yuvaların dolu olduğunu ve kulelerin boyunu okur. 
 1. Kamerayı **sabitleyin**. Kalibrasyondan sonra oynarsa baştan yapılır.
 2. `Proje 2/pc/ayarlar.m`: kamera numaralarını yazın (dizüstünün kendi kamerası `0`, USB kamera genelde `1`).
 3. MATLAB'da `Proje 2/pc` klasörünü açın, `kalibrasyon` yazın.
-4. **Palet ve kuleler boşken** ilk fotoğrafı çekin. Sırayla yuva **1, 4, 5, 8** merkezlerine tıklayın.
+4. **Palet ve kuleler boşken** ilk fotoğrafı çekin: çıkan pencerede **Kamera** deyin (kamera yoksa **Dosyadan seç**). Sırayla yuva **1, 4, 5, 8** merkezlerine tıklayın. İki kamera varsa boş kulelerin fotoğrafını ayrıca ister.
 5. **Her kuleye 3 parça** koyup ikinci fotoğrafı çekin. Sırayla Kule 1'in altına ve üstüne, Kule 2'nin altına ve üstüne tıklayın.
 6. `Kalibrasyon tamam` yazmalı.
 
@@ -306,7 +328,7 @@ Robot kolu fotoğraflarda **görünmesin**. Işığı da değiştirmeyin.
 ### 6.4 Çalıştırma
 
 1. Parçaları istediğiniz gibi dizin. **Toplam 7-9 parça** iyi bir gösteri olur. 5'ten az parçayla hiçbir bitiş koşuluna ulaşılamaz, program yalnızca F8 ile durur.
-2. Tutucu **boş** olsun. Programı [Bölüm 5](#5-programı-başlatma-her-iki-projede-aynı)'teki gibi başlatın.
+2. Tutucu **boş** ve kol **yüksekte** olsun. Programı [Bölüm 5](#5-programı-başlatma-her-iki-projede-aynı)'teki gibi başlatın.
 3. Ekran sorar: **F1 = KAMERA**, **F2 = ELLE gir**.
    - **F1:** Ekranda "Bilgisayar bekleniyor" yazar. MATLAB'da `kameraGonder` yazın, fotoğrafı çekin. Okunan durumu kontrol edin, yanlışsa düzeltip **OK** deyin.
    - **F2:** Her yuva için F1 = dolu, F2 = boş. Kuleler için F1 = 0 parça, F2 = 1 parça… F6 = 5 parça.
@@ -334,11 +356,15 @@ Robot kolu fotoğraflarda **görünmesin**. Işığı da değiştirmeyin.
 
 ![Proje 3 noktaları](gorseller/proje3_noktalar.svg)
 
+**Hazırlık:** **Application manager**'da Proje 2 açıksa **Clo.** ile kapatın, `MECE401_P3` programını **açın** (çalıştırmayın). Hareket ekranında **Sel.** menüsünden tool olarak `tPen`, frame olarak `world` seçin.
+
+"Sağ" ve "yukarı", harfi okuyacak kişinin kağıda baktığı yöne göredir.
+
 Üç nokta için (`pOrigin`, `pPaperX`, `pPaperY`) sırayla:
 
 1. **Frame** moduyla kalemi noktanın üstüne getirin.
 2. En düşük hızda `Z−` ile, kalem kağıda **hafifçe değene kadar** inin. Kağıtta küçük bir nokta oluşsun, yeter.
-3. Listeden noktayı seçin → **Here** → **OK**.
+3. Hareket ekranındaki listeden noktayı seçin → **Here** → **OK**.
 4. `Z+` ile yukarı çıkın.
 
 **`jStart`:** Kalemi kağıttan en az 10 cm yukarı kaldırın → `jStart` → **Here** → **OK**.
@@ -350,8 +376,8 @@ Robot kolu fotoğraflarda **görünmesin**. Işığı da değiştirmeyin.
 1. Programı [Bölüm 5](#5-programı-başlatma-her-iki-projede-aynı)'teki gibi başlatın. Ekranda **"MOD: HAVADA DENEME"** yazar: robot harfi kağıdın 20 mm **üstünde** çizer, kalem değmez. Program her açılışta bu modla başlar.
 2. **F2** (elle A) → **F1 = CIZ**. Kolun yolunu izleyin. Sonra **F3** (elle B) ile aynısını yapın.
 3. İkisi de düzgünse **F5** ile **"GERCEK CIZIM"** moduna geçin. Yine F2 → F1 ile A çizdirin.
-4. Kalem yazmıyorsa ya da fazla bastırıyorsa: **Global data → num → `nPenZ`**. `-0.5` yarım milimetre daha bastırır, `0.5` yarım milimetre kaldırır. −2 ile 2 arası kabul edilir.
-5. Yeni kağıt bantlayın. Şimdi asıl gösteri:
+4. Kalem yazmıyorsa ya da fazla bastırıyorsa: önce **F8** ile programdan çıkın. **Application manager → MECE401_P3 → Global data → num → `nPenZ`** değerini değiştirin: `-0.5` yarım milimetre daha bastırır, `0.5` yarım milimetre kaldırır. −2 ile 2 arası kabul edilir. **Save** yapıp programı yeniden başlatın.
+5. Eski kağıdın **aynı yerine** yeni kağıt bantlayın (noktaları yeniden öğretmek gerekmez). Ekranda "GERCEK CIZIM" yazdığından emin olun. Şimdi asıl gösteri:
    1. Kumandada **F1**: "Bilgisayardan harf bekleniyor".
    2. MATLAB'da `Proje 3/pc` klasörünü açın, `HarfRobot` yazın.
    3. Beyaz kağıda **kalın, büyük, kapalı** bir A ya da B yazın. Kameraya tutun, **CAPTURE & RECOGNIZE**'a basın (3 saniye sonra çeker).
@@ -369,7 +395,11 @@ Robot kolu fotoğraflarda **görünmesin**. Işığı da değiştirmeyin.
 |---|---|
 | Kola güç gelmiyor | Onay butonunu bırakıp yarıya basın, 15 saniye içinde güç tuşuna basın. Kırmızı butonlar çekili mi? Acil durdurmadan sonra kumandayı bir kez yuvasına takın. |
 | Program çalışıyor ama kol kıpırdamıyor | Manuel modda Move/Hold **basılı tutulur**. Local modda bir kez basılır. |
-| `HATA: ... ogretilmemis` | O nokta öğretilmemiş ya da kaydedilmemiş. [6.2](#62-noktaları-öğretme) / [7.2](#72-noktaları-öğretme) |
+| `HATA: ... ogretilmemis` ya da `... ogretin` | O nokta öğretilmemiş ya da kaydedilmemiş. [6.2](#62-noktaları-öğretme) / [7.2](#72-noktaları-öğretme) |
+| Noktalar listede görünmüyor | Program açık değil. **Application manager → Open** ile açın, **Sel.** menüsünden tool ve frame seçin. |
+| Rakam yerine harf çıkıyor | **Shift** ile birlikte basın. |
+| Program hiç açılmıyor ya da "version" hatası veriyor | Ekranın ve Control panel'deki VAL3 sürümünün fotoğrafını çekin. Dosyalar o sürüme göre düzenlenmeli. |
+| Program satır hatası (syntax) veriyor | Dosya adı ve satır numarası görünecek şekilde fotoğraf çekin. Düzeltilen `.pgx` dosyası [böyle](#dikkat-programı-ikinci-kez-yüklerken) yüklenir. |
 | `HATA: nPartH ...` | Parça boyunu girin ([6.2](#62-noktaları-öğretme)). |
 | `HATA: jStart cok alcak` | Kolu daha yukarı alıp `jStart`'ı yeniden öğretin. |
 | `HATA: erisilemiyor` | O yer robota çok uzak. Paleti ya da kağıdı yaklaştırıp noktaları yeniden öğretin. |
@@ -379,22 +409,24 @@ Robot kolu fotoğraflarda **görünmesin**. Işığı da değiştirmeyin.
 | Tutucu hiç çalışmıyor | Başka valfe bağlı olabilir. **Global data → tool → `tTool` → Edit** içinde çıkışı değiştirin. |
 | Parçayı ortalamadan tutuyor | O noktayı yeniden öğretin. Yuva 2, 3, 6, 7 kötüyse `pSlot4` ve `pSlot8`'i daha özenli öğretin. |
 | Üst katlarda parça düşüyor ya da eziliyor | `nPartH` yanlış. 5 parçayı üst üste ölçüp 5'e bölün. |
-| MATLAB: "Robota bağlanılamadı" | Önce robot ekranı "bekleniyor" demeli, sonra gönderin. `ping` yanıt veriyor mu? IP doğru mu? Windows güvenlik duvarını geçici kapatmayı deneyin. |
-| Kamera açılmıyor | Zoom, Teams, Kamera uygulamasını kapatın. `ayarlar.m`'de numarayı 0/1 değiştirin. Ya da telefonla çekip **Dosyadan seç** deyin. |
+| MATLAB: "Robota bağlanılamadı" | Önce robot ekranı "bekleniyor" demeli, sonra gönderin. `ping` yanıt veriyor mu? IP doğru mu? Olmazsa Windows güvenlik duvarını kısa süre kapatıp deneyin, sonra yeniden açın. |
+| Kamera açılmıyor | Zoom, Teams, Kamera uygulamasını kapatın. `ayarlar.m`'de numarayı 0/1 değiştirin. Proje 3'te telefonla çektiğiniz fotoğrafı **Dosyadan seç** ile verebilirsiniz. Proje 2'de kamera sabit olmak zorunda, orada **F2 = ELLE gir** kullanın. |
 | Harf tanınmıyor | Kalın kalem, beyaz kağıt, düz tutun. A'nın bir, B'nin iki deliği **tam kapalı** olmalı. |
-| Hareket sırasında program hata verip durdu | **Main menu → Events logger**: son mesajın fotoğrafını çekin. **Task manager** hangi satırda durduğunu gösterir. |
+| Hareket sırasında program hata verip durdu | Önce [yarıda kesilme adımlarını](#program-yarıda-kesildiyse-stop-hata-acil-durdurma) uygulayın. |
+| Hatanın nedenini öğrenmek | **Main menu → Events logger**: son mesajın fotoğrafını çekin. **Task manager** hangi satırda durduğunu gösterir. |
 
 ---
 
 ## 9. Sunum günü kısa listesi
 
 1. [ ] Robotu aç, manuel mod, güç ver ([3.2](#32-robotu-açma))
-2. [ ] Palet, kuleler ve kağıt yerinden oynamış mı? Oynadıysa noktaları yeniden öğret
-3. [ ] `ping` çalışıyor, `ayarlar.m`'de `robotIP` doğru (**`127.0.0.1` kalmamış**)
-4. [ ] MATLAB açılıyor, lisans geçerli, kamera çalışıyor
-5. [ ] **Proje 2:** önce F2 (elle giriş) ile manuel modda bir deneme → sonra kamerayla asıl gösteri → bir kez F8 ile durdurmayı göster
-6. [ ] **Proje 3:** havada A ve B → gerçek çizim → kamerayla asıl gösteri
-7. [ ] Yedek plan: ağ ya da kamera bozulursa iki programda da elle giriş var. Robot da olmazsa `Proje 2/simulasyon` ve `Proje 3/simulasyon`
+2. [ ] Soket `MECE401` duruyor, programlar **Disk**'ten açılıyor, noktalar kayıtlı
+3. [ ] Palet, kuleler ve kağıt yerinden oynamış mı? Oynadıysa noktaları yeniden öğret
+4. [ ] `ping` çalışıyor, `ayarlar.m`'de `robotIP` doğru (**`127.0.0.1` kalmamış**)
+5. [ ] MATLAB açılıyor, lisans geçerli, kamera çalışıyor
+6. [ ] **Proje 2:** önce F2 (elle giriş) ile manuel modda bir deneme → sonra kamerayla asıl gösteri → bir kez F8 ile durdurmayı göster
+7. [ ] **Proje 3:** havada A ve B → gerçek çizim → kamerayla asıl gösteri
+8. [ ] Yedek plan: ağ ya da kamera bozulursa iki programda da elle giriş var. Robot da olmazsa `Proje 2/simulasyon` ve `Proje 3/simulasyon`
 
 ---
 
