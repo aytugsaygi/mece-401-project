@@ -101,12 +101,11 @@ Dizüstünü **evde, internet varken** hazırlayın. MATLAB büyük bir indirmed
 
 ### 2.2 Dosyaları indirme
 
-Bu depo **gizlidir**. Bağlantıyı açan ama yetkisi olmayan kişi "404" görür. İki yol var:
+Depo herkese açıktır, GitHub hesabı gerekmez.
 
-- **Davet:** Depo sahibi GitHub'da **Settings → Collaborators → Add people** ile arkadaşını ekler. Arkadaşı e-postasına gelen daveti kabul eder.
-- **Elden:** Depo sahibi ZIP'i indirip USB bellekle ya da mesajla verir.
-
-ZIP'i indirmek için: GitHub sayfasında yeşil **Code** düğmesi → **Download ZIP**. Sonra ZIP'e sağ tık → **Tümünü ayıkla** → Masaüstü. Dosyaları ZIP'in içinden çalıştırmayın.
+1. [ZIP'i indirin](https://github.com/aytugsaygi/mece-401-project/archive/refs/heads/main.zip). Aynı dosya, [proje sayfasındaki](https://github.com/aytugsaygi/mece-401-project) yeşil **Code** düğmesi → **Download ZIP** ile de iner.
+2. ZIP'e sağ tık → **Tümünü ayıkla** → Masaüstü. Dosyaları ZIP'in içinden çalıştırmayın.
+3. Laboratuvara gitmeden önce son sürümü indirdiğinizden emin olun. Eski bir ZIP'te düzeltmeler eksik kalabilir.
 
 Şu ikisi her bilgisayarda yeniden ayarlanır, indirilen dosyalarda hazır gelmez:
 
@@ -481,7 +480,6 @@ Robot kolu fotoğraflarda **görünmesin**. Işığı da değiştirmeyin.
 | MATLAB: `Unrecognized function ... 'im2gray'` ya da `'imbinarize'` | Image Processing Toolbox kurulu değil ya da MATLAB çok eski ([2.1](#21-kurulacaklar)). |
 | `python` yazınca Microsoft Store açılıyor ya da "Python was not found" | Python kurulu değil ya da pencere eski. Kurup ([2.1](#21-kurulacaklar)) Komut İstemi'ni ve MATLAB'ı kapatıp açın. |
 | `No module named 'cv2'` | `python -m pip install opencv-python` yazın. |
-| GitHub sayfası "404" veriyor | Depo gizli, davet gerekir ([2.2](#22-dosyaları-indirme)). |
 | Harf tanınmıyor | Koyu keçeli kalem, beyaz kağıt, düz tutun. Harf kadrajı doldurmasın, çok kalın ve gri baskı harf kullanmayın; kağıdı biraz uzaklaştırın. A'nın bir, B'nin iki deliği **tam kapalı** olmalı. |
 | Hareket sırasında program hata verip durdu | Önce [yarıda kesilme adımlarını](#program-yarıda-kesildiyse-stop-hata-acil-durdurma) uygulayın. |
 | Hatanın nedenini öğrenmek | **Main menu → Events logger**: son mesajın fotoğrafını çekin. **Task manager** hangi satırda durduğunu gösterir. |
