@@ -168,6 +168,15 @@ Onay butonu hep yarıya basılıyken:
 
 Menü adları robotun yazılım sürümüne göre biraz değişebilir.
 
+> **Bizim laboratuvarda önerilen yol** (24.12.2026'da robotu kullanan bir gruptan öğrenildi): VAL3 işi **robotun yanındaki bilgisayarda** yapılıyor, robota **ethernet** ile bağlanılıyor. Kendi bilgisayarınıza SRS kurmanız gerekmez.
+>
+> 1. `MECE401_P2` ve `MECE401_P3` klasörlerini USB bellekle **robotun bilgisayarına** götürün. Kodu elle yazmayın.
+> 2. Soketi kurun ([4.1](#41-soket-ayarı-bir-kez-yapılır-programı-açmadan-önce)).
+> 3. SRS'te denetleyin ([2.4](#24-srs-varsa-isteğe-bağlı-önerilir)) ve robota gönderin ([4.3](#43-usb-yerine-ağ-kablosuyla-yükleme-srs-ya-da-filezilla)).
+> 4. Kendi dizüstünüz yalnızca **MATLAB ve kamera** için bağlanır ([4.4](#44-bilgisayarı-robota-bağlama)). Ethernet girişi yoksa laboratuvar sorumlusunda USB-ethernet çevirici var.
+>
+> Bu yol olmazsa USB'yi doğrudan kabinete takın ([4.2](#42-programı-usb-ile-kopyalama)).
+
 ### 4.1 Soket ayarı (bir kez yapılır, **programı açmadan ÖNCE**)
 
 Bilgisayardan gelen mesaj bu "kapıdan" girer. İki proje de aynı kapıyı kullanır.
@@ -184,6 +193,8 @@ Bilgisayardan gelen mesaj bu "kapıdan" girer. İki proje de aynı kapıyı kull
 | End of string | `13` |
 
 3. **OK** ve kaydedin.
+
+Başka grupların soketlerini **silmeyin**. Listede `5000` portunu kullanan başka bir soket varsa bizimkine `5001` verin ve iki `ayarlar.m` dosyasında `port` değerini de `5001` yapın.
 
 ### 4.2 Programı USB ile kopyalama
 
