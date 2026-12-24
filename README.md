@@ -62,18 +62,71 @@ Sistem üç parçadan oluşur:
 
 ### 2.1 Kurulacaklar
 
-| Program | Ne için? | Şart mı? |
-|---|---|---|
-| **MATLAB** ve *Image Processing Toolbox* | Kamera programları ve simülasyonlar. Toolbox yalnızca Proje 3'te gerekir. | Evet |
-| **Python 3** ([python.org](https://www.python.org/downloads/)), kurarken **"Add python.exe to PATH"** kutusunu işaretleyin | Kameradan görüntü almak, sanal robot | Evet |
-| **OpenCV**: komut satırına `python -m pip install opencv-python` | Kameradan görüntü almak | Kamera için evet. Yoksa program fotoğraf dosyası seçtirir. |
-| **Stäubli Robotics Suite (SRS)** | Robotu bilgisayarda 3B görmek, kodu Stäubli'nin kendi denetleyicisinden geçirmek | **Hayır.** Program robota USB bellekle gider. |
+İşin içinde iki bilgisayar var:
 
-> **MATLAB lisansınızın bitiş tarihini kontrol edin.** Deneme sürümü sunumdan önce bitebilir. Okul lisansı varsa onu kullanın.
+| Bilgisayar | Ne yapar? | Ne kurulu olmalı? |
+|---|---|---|
+| **Robotun yanındaki bilgisayar** (laboratuvarın) | Robot programını robota yükler | SRS. Siz bir şey kurmazsınız. |
+| **Götüreceğiniz dizüstü** (gruptan birinin) | Kamerayla bakar, sonucu robota yollar. Simülasyonları da gösterir. | Aşağıdaki 1, 2 ve 3 |
+
+Dizüstünü **evde, internet varken** hazırlayın. MATLAB büyük bir indirmedir, laboratuvara bırakmayın. Windows'ta yönetici yetkiniz olsun, çünkü laboratuvarda IP ayarı değiştireceksiniz.
+
+**1. MATLAB (şart, R2020b veya daha yeni)**
+
+1. [mathworks.com](https://www.mathworks.com) sitesinde **okul e-postanızla** hesap açın. Okulun lisansı varsa hesabınızda görünür. Yoksa 30 günlük deneme sürümünü alın.
+2. Kurulumda ürün listesi gelince **MATLAB** ve **Image Processing Toolbox** kutularını işaretleyin. İkincisi Proje 3 için şarttır.
+3. MATLAB zaten kuruluysa komut penceresine `ver('images')` yazın. Altta `Image Processing Toolbox` satırı çıkmıyorsa **Add-Ons** düğmesinden kurun.
+
+> Lisans herkesin kendi hesabına bağlıdır, dizüstünün sahibi **kendi hesabıyla** girmelidir. Bitiş tarihi sunumdan sonra olsun. Tarayıcıda çalışan MATLAB Online işe yaramaz, robotun kablosuna ulaşamaz.
+
+**2. Python (kamera için)**
+
+1. Başlat menüsüne `cmd` yazıp **Komut İstemi**'ni açın, şunu yapıştırın:
+
+   ```
+   winget install -e --id Python.Python.3.13
+   ```
+
+2. Komut İstemi'ni **kapatıp yeniden açın**, `python --version` yazın. `Python 3.13...` görmelisiniz.
+
+`winget` bulunamazsa [python.org/downloads](https://www.python.org/downloads/) sayfasından **standalone installer**'ı indirin. İlk ekranda **"Add python.exe to PATH"** kutusunu işaretleyin.
+
+**3. OpenCV (kamera için)**
+
+1. Komut İstemi'ne `python -m pip install opencv-python` yazın.
+2. `python -c "import cv2; print(cv2.__version__)"` yazın. Bir sürüm numarası çıkarsa tamamdır.
+3. MATLAB açıksa **kapatıp yeniden açın**, yoksa Python'u görmez.
+
+> **Python kurulamadıysa:** Fotoğrafı Windows'un **Kamera** uygulamasıyla çekip programda **dosya olarak seçin**. Proje 2'de pencerede **Dosyadan seç** deyin, Proje 3'te dosya penceresi kendiliğinden açılır. Proje 2'de kalibrasyon ve gösteri fotoğraflarının **hepsini** aynı yolla çekin.
 
 ### 2.2 Dosyaları indirme
 
-GitHub sayfasında yeşil **Code** düğmesi → **Download ZIP** → ZIP'e sağ tık → **Tümünü ayıkla**.
+Bu depo **gizlidir**. Bağlantıyı açan ama yetkisi olmayan kişi "404" görür. İki yol var:
+
+- **Davet:** Depo sahibi GitHub'da **Settings → Collaborators → Add people** ile arkadaşını ekler. Arkadaşı e-postasına gelen daveti kabul eder.
+- **Elden:** Depo sahibi ZIP'i indirip USB bellekle ya da mesajla verir.
+
+ZIP'i indirmek için: GitHub sayfasında yeşil **Code** düğmesi → **Download ZIP**. Sonra ZIP'e sağ tık → **Tümünü ayıkla** → Masaüstü. Dosyaları ZIP'in içinden çalıştırmayın.
+
+Şu ikisi her bilgisayarda yeniden ayarlanır, indirilen dosyalarda hazır gelmez:
+
+- **`ayarlar.m`** (`Proje 2/pc` ve `Proje 3/pc`): robotun IP'si ve kamera numarası. ZIP'i yeniden indirirseniz bunları yeniden yazın.
+- **Kamera kalibrasyonu** ([6.3](#63-kamerayı-hazırlama-kalibrasyon-bir-kez)): laboratuvarda, **sunumda kullanılacak dizüstünde** yapılır. Dizüstü ya da kamera değişirse baştan yapılır.
+
+### Dizüstü hazır mı? (evde deneyin, 5 dakika)
+
+MATLAB'da klasörü açmak için üstteki klasör çubuğunu kullanın, sonra komutu yazın.
+
+| # | Klasör | Yazın | Görmeniz gereken |
+|---|---|---|---|
+| 1 | `Proje 2/simulasyon` | `main` | Simülasyon penceresi açılır |
+| 2 | `Proje 2/pc` | `test_pc` | `ok  PC: 256 palet...` |
+| 3 | `Proje 2/pc` | `imshow(fotografAl(0,'Deneme'))` → **Kamera** | Kameranın çektiği fotoğraf |
+| 4 | `Proje 3/pc` | `HarfRobot` → kağıda A yazıp tutun → **CAPTURE & RECOGNIZE** | `LETTER: A` |
+
+- 4. adımda **SEND TO ROBOT** evde hata verir. Normaldir, robot bağlı değil.
+- USB kamera kullanacaksanız 3. adımda `0` yerine `1` yazın. Çalışan numarayı iki `ayarlar.m` dosyasına da yazın.
+- Kamera açılmazsa: **Windows Ayarlar → Gizlilik ve güvenlik → Kamera** → masaüstü uygulamalarına izin verin.
 
 ### 2.3 Robotsuz prova (çok faydalı, 10 dakika)
 
@@ -90,7 +143,7 @@ Kodda bir şey değiştirdiyseniz `python test_projeler.py` yazın. En sonda `TU
 
 ### 2.4 SRS varsa (isteğe bağlı, önerilir)
 
-Laboratuvardaki bilgisayarda SRS varsa kodu Stäubli'nin kendi denetleyicisinden geçirin:
+Bu adım **robotun yanındaki bilgisayarda** yapılır, kendi dizüstünüze SRS kurmayın. O bilgisayarda SRS varsa kodu Stäubli'nin kendi denetleyicisinden geçirin:
 
 1. SRS'i açın → **New** ile yeni hücre → kontrolör **CS8C**, robot **TX90XL**, sürüm laboratuvardaki robotla aynı (s7.x).
 2. Windows'ta `MECE401_P2` ve `MECE401_P3` klasörlerini hücrenin `usr\usrapp` klasörüne kopyalayın. Hücreyi kapatıp yeniden açın.
@@ -101,7 +154,9 @@ Laboratuvardaki bilgisayarda SRS varsa kodu Stäubli'nin kendi denetleyicisinden
 ### 2.5 Laboratuvara götürülecekler
 
 - [ ] İçinde `MECE401_P2` ve `MECE401_P3` klasörleri olan **USB bellek**: FAT32, tercihen 2 GB veya altı. Biçimlendirmek için: Bu Bilgisayar → belleğe sağ tık → Biçimlendir → FAT32 (**içindeki her şey silinir**).
-- [ ] MATLAB kurulu dizüstü ve şarj aleti
+- [ ] [2.1](#21-kurulacaklar)'deki gibi hazırlanmış, [denemesi yapılmış](#dizüstü-hazır-mı-evde-deneyin-5-dakika) **dizüstü** ve şarj aleti. Proje klasörü içinde olsun.
+- [ ] Varsa USB kamera ve onu sabitleyecek ayak ya da bant
+- [ ] Mümkünse yedek olarak hazırlanmış ikinci bir dizüstü
 - [ ] **Ağ (ethernet) kablosu**, gerekiyorsa USB-ethernet çevirici
 - [ ] Cetvel veya kumpas
 - [ ] Proje 2: en az **7 eş silindir parça**, 8 yuvalı palet (2 sıra × 4 yuva, **yuva aralıkları eşit**)
@@ -239,10 +294,11 @@ Başka grupların soketlerini **silmeyin**. Listede `5000` portunu kullanan baş
    - Ağ geçidi ve DNS: boş bırakın
 4. Komut satırına `ping 192.168.0.254` yazın. **"Reply / Yanıt"** görüyorsanız bağlantı tamam.
 5. `Proje 2/pc/ayarlar.m` ve `Proje 3/pc/ayarlar.m` içindeki `robotIP` değerini robotun IP'si yapın.
-
 6. Bağlantıyı kamerasız denemek için: robotta Proje 3'ü açıp **F1** ile "harf bekleniyor" ekranına gelin. MATLAB'da `Proje 3/pc` klasöründe şunu yazın: `robotaHarf(ayarlar().robotIP, 5000, 'A')`. Kumandada **HARF: A** çıkarsa her şey tamamdır.
 
 > Bağlantı kurulamazsa sunum yanmaz: iki programda da **elle giriş** seçeneği var.
+
+İşiniz bitince dizüstünde **IP ataması**'nı yeniden **Otomatik (DHCP)** yapın. Yoksa o girişten internete bağlanamaz.
 
 ---
 
@@ -391,7 +447,7 @@ Robot kolu fotoğraflarda **görünmesin**. Işığı da değiştirmeyin.
 5. Eski kağıdın **aynı yerine** yeni kağıt bantlayın (noktaları yeniden öğretmek gerekmez). Ekranda "GERCEK CIZIM" yazdığından emin olun. Şimdi asıl gösteri:
    1. Kumandada **F1**: "Bilgisayardan harf bekleniyor".
    2. MATLAB'da `Proje 3/pc` klasörünü açın, `HarfRobot` yazın.
-   3. Beyaz kağıda **kalın, büyük, kapalı** bir A ya da B yazın. Kameraya tutun, **CAPTURE & RECOGNIZE**'a basın (3 saniye sonra çeker).
+   3. Beyaz kağıda **koyu renk keçeli kalemle**, büyük ve boşlukları tam kapalı bir A ya da B yazın. Harf görüntünün yaklaşık yarısını kaplasın. Kameraya tutun, **CAPTURE & RECOGNIZE**'a basın (3 saniye sonra çeker).
    4. Harf doğru tanındıysa **SEND TO ROBOT**.
    5. Kumandada gelen harf görünür. **F1 = CIZ**.
 6. **F8** ile programdan çıkın.
@@ -422,7 +478,11 @@ Robot kolu fotoğraflarda **görünmesin**. Işığı da değiştirmeyin.
 | Üst katlarda parça düşüyor ya da eziliyor | `nPartH` yanlış. 5 parçayı üst üste ölçüp 5'e bölün. |
 | MATLAB: "Robota bağlanılamadı" | Önce robot ekranı "bekleniyor" demeli, sonra gönderin. `ping` yanıt veriyor mu? IP doğru mu? Olmazsa Windows güvenlik duvarını kısa süre kapatıp deneyin, sonra yeniden açın. |
 | Kamera açılmıyor | Zoom, Teams, Kamera uygulamasını kapatın. `ayarlar.m`'de numarayı 0/1 değiştirin. Proje 3'te telefonla çektiğiniz fotoğrafı **Dosyadan seç** ile verebilirsiniz. Proje 2'de kamera sabit olmak zorunda, orada **F2 = ELLE gir** kullanın. |
-| Harf tanınmıyor | Kalın kalem, beyaz kağıt, düz tutun. A'nın bir, B'nin iki deliği **tam kapalı** olmalı. |
+| MATLAB: `Unrecognized function ... 'im2gray'` ya da `'imbinarize'` | Image Processing Toolbox kurulu değil ya da MATLAB çok eski ([2.1](#21-kurulacaklar)). |
+| `python` yazınca Microsoft Store açılıyor ya da "Python was not found" | Python kurulu değil ya da pencere eski. Kurup ([2.1](#21-kurulacaklar)) Komut İstemi'ni ve MATLAB'ı kapatıp açın. |
+| `No module named 'cv2'` | `python -m pip install opencv-python` yazın. |
+| GitHub sayfası "404" veriyor | Depo gizli, davet gerekir ([2.2](#22-dosyaları-indirme)). |
+| Harf tanınmıyor | Koyu keçeli kalem, beyaz kağıt, düz tutun. Harf kadrajı doldurmasın, çok kalın ve gri baskı harf kullanmayın; kağıdı biraz uzaklaştırın. A'nın bir, B'nin iki deliği **tam kapalı** olmalı. |
 | Hareket sırasında program hata verip durdu | Önce [yarıda kesilme adımlarını](#program-yarıda-kesildiyse-stop-hata-acil-durdurma) uygulayın. |
 | Hatanın nedenini öğrenmek | **Main menu → Events logger**: son mesajın fotoğrafını çekin. **Task manager** hangi satırda durduğunu gösterir. |
 
