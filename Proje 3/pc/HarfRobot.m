@@ -3,7 +3,7 @@ function HarfRobot
 % Cankaya University | A/B recognition using image processing
 % Requires Image Processing Toolbox and Python with OpenCV for capture.
 % Robot version of simulasyon/LetterRecognition.m: SEND goes to the VAL3
-% application MECE401_P3. The robot still waits for the operator's F1 key.
+% application Aytug_P3. The robot still waits for the operator's F1 key.
 
     robotIP = ayarlar().robotIP;
     bg = [0.07 0.11 0.17];
@@ -207,11 +207,9 @@ function previewDrawing(letter)
         P = [0 0 zup; 0 0 0; 30 80 0; 60 0 0; 60 0 zup; ...
             15 40 zup; 15 40 0; 45 40 0; 45 40 zup];
     elseif letter == 'B'
-        th = linspace(pi/2,-pi/2,25)';
-        upper = [15+20*cos(th),60+20*sin(th),zeros(size(th))];
-        lower = [15+20*cos(th),20+20*sin(th),zeros(size(th))];
-        P = [0 0 zup; 0 0 0; 0 80 0; upper; 0 40 0; ...
-            lower; 0 0 0; 0 0 zup];
+        % one stroke, same order as B_drawing.pgx: 5 1 3 4 5 2 6 4
+        P = [0 40 zup; 0 40 0; 0 80 0; 40 80 0; 40 40 0; 0 40 0; ...
+            0 0 0; 40 0 0; 40 40 0; 40 40 zup];
     else
         return;
     end
@@ -224,7 +222,7 @@ function previewDrawing(letter)
         'FontWeight','bold','String',['DRAWING PREVIEW  |  LETTER: ' letter]);
     uicontrol(f,'Style','text','Units','normalized','Position',[.03 .855 .94 .04], ...
         'BackgroundColor',bg,'ForegroundColor',[.20 .76 .91],'FontSize',11, ...
-        'String','Preview of the path that the robot will draw');
+        'String','Preview of the path order. The real size comes from the taught points.');
     a3 = axes('Parent',f,'Position',[.08 .19 .40 .61]);
     a2 = axes('Parent',f,'Position',[.57 .19 .36 .61]);
     for ax = [a3 a2]

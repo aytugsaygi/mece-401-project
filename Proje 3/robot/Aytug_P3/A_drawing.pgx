@@ -1,0 +1,21 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Programs xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://www.staubli.com/robotics/VAL3/Program/2">
+  <Program name="A_drawing">
+    <Code><![CDATA[begin
+  // A:  1 -> 2 -> 3, pen up, 4 -> 5
+  movej(jStart,tPen,mTravel)
+  movej(appro(pA1,{0,0,-nH-20,0,0,0}),tPen,mTravel)
+  movel(appro(pA1,{0,0,-nH,0,0,0}),tPen,mDraw)
+  movel(appro(pA2,{0,0,-nH,0,0,0}),tPen,mDraw)
+  movel(appro(pA3,{0,0,-nH,0,0,0}),tPen,mDraw)
+  // pen up, go to the crossbar
+  movel(appro(pA3,{0,0,-nH-20,0,0,0}),tPen,mTravel)
+  movel(appro(pA4,{0,0,-nH-20,0,0,0}),tPen,mTravel)
+  movel(appro(pA4,{0,0,-nH,0,0,0}),tPen,mDraw)
+  movel(appro(pA5,{0,0,-nH,0,0,0}),tPen,mDraw)
+  movel(appro(pA5,{0,0,-nH-20,0,0,0}),tPen,mTravel)
+  movej(jStart,tPen,mTravel)
+  waitEndMove()
+end]]></Code>
+  </Program>
+</Programs>

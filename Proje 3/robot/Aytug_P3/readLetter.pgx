@@ -1,0 +1,55 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Programs xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://www.staubli.com/robotics/VAL3/Program/2">
+  <Program name="readLetter">
+    <Parameters xmlns="http://www.staubli.com/robotics/VAL3/Param/1">
+      <Parameter name="x_nLetter" type="num" xsi:type="element" use="reference" />
+    </Parameters>
+    <Locals>
+      <Local name="l_nByte" type="num" xsi:type="array" size="1" />
+      <Local name="l_nRet" type="num" xsi:type="array" size="1" />
+      <Local name="l_nLast" type="num" xsi:type="array" size="1" />
+      <Local name="l_nLen" type="num" xsi:type="array" size="1" />
+      <Local name="l_nTx" type="num" xsi:type="array" size="2" />
+      <Local name="l_nKey" type="num" xsi:type="array" size="1" />
+    </Locals>
+    <Code><![CDATA[begin
+  // Message from the PC, 2 bytes: letter + CR.   65 = 'A', 66 = 'B'
+  // Answer: the same 2 bytes, or '?' + CR if it was not A or B
+  x_nLetter=0
+  sMsg=""
+  cls()
+  putln("Bilgisayardan harf bekleniyor...")
+  putln("Esc = geri don")
+  l_nKey=getKey()
+  l_nLast=0
+  l_nLen=0
+  while (x_nLetter==0)
+    if (getKey()==255)
+      l_nRet=clearBuffer(siPC)
+      return
+    endIf
+    l_nRet=sioGet(siPC,l_nByte)
+    if (l_nRet==1)
+      l_nLen=l_nLen+1
+      if (l_nByte==13)
+        l_nTx[0]=63
+        l_nTx[1]=13
+        if (l_nLen==2 and (l_nLast==65 or l_nLast==66))
+          x_nLetter=l_nLast
+          l_nTx[0]=l_nLast
+        else
+          putln("Gecersiz mesaj, tekrar gonderin.")
+        endIf
+        l_nRet=sioSet(siPC,l_nTx)
+        delay(0.5)
+        l_nRet=clearBuffer(siPC)
+        l_nLen=0
+      endIf
+      l_nLast=l_nByte
+    else
+      delay(0.05)
+    endIf
+  endWhile
+end]]></Code>
+  </Program>
+</Programs>

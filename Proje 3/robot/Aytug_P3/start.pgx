@@ -1,0 +1,137 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Programs xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://www.staubli.com/robotics/VAL3/Program/2">
+  <Program name="start">
+    <Locals>
+      <Local name="l_nKey" type="num" xsi:type="array" size="1" />
+      <Local name="l_nLetter" type="num" xsi:type="array" size="1" />
+      <Local name="l_nLast" type="num" xsi:type="array" size="1" />
+      <Local name="l_nI" type="num" xsi:type="array" size="1" />
+      <Local name="l_nK" type="num" xsi:type="array" size="1" />
+      <Local name="l_nDz" type="num" xsi:type="array" size="1" />
+      <Local name="l_pT" type="pointRx" xsi:type="array" size="6" />
+      <Local name="l_pUp" type="pointRx" xsi:type="array" size="1" />
+      <Local name="l_jRes" type="jointRx" xsi:type="array" size="1" />
+    </Locals>
+    <Code><![CDATA[begin
+  userPage()
+  cls()
+  title("HARF CIZIMI")
+  mDraw.accel=15
+  mDraw.vel=15
+  mDraw.decel=15
+  mDraw.tvel=30
+  mDraw.rvel=30
+  mDraw.blend=off
+  mTravel=mDraw
+  mTravel.tvel=100
+  // nH = height above the taught points: 20 mm = rehearsal in the air
+  nH=20
+  sMsg=""
+  l_nKey=0
+  while (l_nKey!=278)
+    cls()
+    if (nH>10)
+      putln("MOD: HAVADA DENEME")
+    else
+      putln("MOD: GERCEK CIZIM")
+    endIf
+    putln("")
+    putln("F1 = bilgisayardan harf bekle")
+    putln("F2 = elle A     F3 = elle B")
+    putln("F5 = mod degistir")
+    putln("F8 = cikis")
+    putln("")
+    putln(sMsg)
+    sMsg=""
+    l_nKey=get()
+    l_nLetter=0
+    if (l_nKey==271)
+      call readLetter(l_nLetter)
+    elseIf (l_nKey==272)
+      l_nLetter=65
+    elseIf (l_nKey==273)
+      l_nLetter=66
+    elseIf (l_nKey==275)
+      if (nH>10)
+        nH=-nPress
+      else
+        nH=20
+      endIf
+    endIf
+    l_nLast=0
+    if (l_nLetter==65)
+      l_pT[0]=pA1
+      l_pT[1]=pA2
+      l_pT[2]=pA3
+      l_pT[3]=pA4
+      l_pT[4]=pA5
+      l_nLast=4
+    elseIf (l_nLetter==66)
+      l_pT[0]=pB1
+      l_pT[1]=pB2
+      l_pT[2]=pB3
+      l_pT[3]=pB4
+      l_pT[4]=pB5
+      l_pT[5]=pB6
+      l_nLast=5
+    endIf
+    if (l_nLast>0)
+      // check the taught points before anything moves
+      if (nPress<0 or nPress>2)
+        sMsg="HATA: nPress 0 ile 2 arasi olmali"
+      endIf
+      l_pUp=jointToPoint(tPen,world,jStart)
+      l_nDz=l_pUp.trsf.z-l_pT[0].trsf.z
+      if (l_nDz<60 or l_nDz>700)
+        sMsg="HATA: jStart kagittan 10-60 cm yukarida olmali"
+      endIf
+      for l_nI=0 to l_nLast
+        l_pUp=appro(l_pT[l_nI],{0,0,-40,0,0,0})
+        if (abs(l_pT[l_nI].trsf.z-l_pT[0].trsf.z)>10)
+          sMsg="HATA: yuksekligi farkli, nokta "+toString("",l_nI+1)
+        elseIf (l_pUp.trsf.z<l_pT[l_nI].trsf.z+35)
+          sMsg="HATA: kalem dik degil, nokta "+toString("",l_nI+1)
+        elseIf (pointToJoint(tPen,jStart,l_pUp,l_jRes)==false)
+          sMsg="HATA: erisilemiyor, nokta "+toString("",l_nI+1)
+        elseIf (pointToJoint(tPen,l_jRes,l_pT[l_nI],l_jRes)==false)
+          sMsg="HATA: erisilemiyor, nokta "+toString("",l_nI+1)
+        endIf
+        for l_nK=0 to l_nI-1
+          if (distance(l_pT[l_nI],l_pT[l_nK])<5)
+            sMsg="HATA: ogretilmemis ya da ayni, nokta "+toString("",l_nI+1)
+          endIf
+        endFor
+      endFor
+      if (sMsg=="")
+        cls()
+        putln("HARF: "+chr(l_nLetter))
+        if (nH>10)
+          putln("Havada deneme: kalem kagida degmez")
+        else
+          putln("GERCEK CIZIM")
+        endIf
+        putln("")
+        putln("Cevre bos, kol yuksekte mi?")
+        putln("F1 = CIZ      baska tus = vazgec")
+        l_nKey=get()
+        if (l_nKey==271)
+          putln("Ciziliyor...")
+          if (l_nLetter==65)
+            call A_drawing()
+            sMsg="A bitti."
+          else
+            call B_drawing()
+            sMsg="B bitti."
+          endIf
+        else
+          l_nKey=0
+          sMsg="Vazgecildi."
+        endIf
+      endIf
+    endIf
+  endWhile
+  cls()
+  putln("Program bitti.")
+end]]></Code>
+  </Program>
+</Programs>

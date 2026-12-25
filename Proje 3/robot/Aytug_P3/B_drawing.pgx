@@ -1,0 +1,21 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Programs xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://www.staubli.com/robotics/VAL3/Program/2">
+  <Program name="B_drawing">
+    <Code><![CDATA[begin
+  // B in one stroke:  5 -> 1 -> 3 -> 4 -> 5 -> 2 -> 6 -> 4
+  movej(jStart,tPen,mTravel)
+  movej(appro(pB5,{0,0,-nH-20,0,0,0}),tPen,mTravel)
+  movel(appro(pB5,{0,0,-nH,0,0,0}),tPen,mDraw)
+  movel(appro(pB1,{0,0,-nH,0,0,0}),tPen,mDraw)
+  movel(appro(pB3,{0,0,-nH,0,0,0}),tPen,mDraw)
+  movel(appro(pB4,{0,0,-nH,0,0,0}),tPen,mDraw)
+  movel(appro(pB5,{0,0,-nH,0,0,0}),tPen,mDraw)
+  movel(appro(pB2,{0,0,-nH,0,0,0}),tPen,mDraw)
+  movel(appro(pB6,{0,0,-nH,0,0,0}),tPen,mDraw)
+  movel(appro(pB4,{0,0,-nH,0,0,0}),tPen,mDraw)
+  movel(appro(pB4,{0,0,-nH-20,0,0,0}),tPen,mTravel)
+  movej(jStart,tPen,mTravel)
+  waitEndMove()
+end]]></Code>
+  </Program>
+</Programs>

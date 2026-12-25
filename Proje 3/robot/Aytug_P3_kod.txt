@@ -1,0 +1,226 @@
+KODU ELLE YAPISTIRMAK ICIN (hazir klasoru kopyalayabiliyorsaniz buna gerek yok)
+
+1) GLOBAL DATA (Data sekmesinde olusturun, hepsinin boyutu 1)
+   jointRx : jStart
+   pointRx : pA1 pA2 pA3 pA4 pA5  pB1 pB2 pB3 pB4 pB5 pB6   (frame: world)
+   tool    : tPen      (flange altinda, cikis: valve1)
+   mdesc   : mDraw  mTravel
+   num     : nH = 20   nPress = 0
+   string  : sMsg
+   sio     : siPC      (Socket / MECE401, once soketi olusturun: README 4.1)
+
+2) start PROGRAMININ LOCAL DATA'SI
+   num     : l_nKey  l_nLetter  l_nLast  l_nI  l_nK  l_nDz
+   pointRx : l_pT (boyut 6)   l_pUp
+   jointRx : l_jRes
+
+3) readLetter PROGRAMI
+   Parametre  : x_nLetter (num, "reference" isaretli)
+   Local num  : l_nByte  l_nRet  l_nLast  l_nLen  l_nTx (boyut 2)  l_nKey
+
+4) PROGRAMLAR
+
+==================== start ====================
+begin
+  userPage()
+  cls()
+  title("HARF CIZIMI")
+  mDraw.accel=15
+  mDraw.vel=15
+  mDraw.decel=15
+  mDraw.tvel=30
+  mDraw.rvel=30
+  mDraw.blend=off
+  mTravel=mDraw
+  mTravel.tvel=100
+  // nH = height above the taught points: 20 mm = rehearsal in the air
+  nH=20
+  sMsg=""
+  l_nKey=0
+  while (l_nKey!=278)
+    cls()
+    if (nH>10)
+      putln("MOD: HAVADA DENEME")
+    else
+      putln("MOD: GERCEK CIZIM")
+    endIf
+    putln("")
+    putln("F1 = bilgisayardan harf bekle")
+    putln("F2 = elle A     F3 = elle B")
+    putln("F5 = mod degistir")
+    putln("F8 = cikis")
+    putln("")
+    putln(sMsg)
+    sMsg=""
+    l_nKey=get()
+    l_nLetter=0
+    if (l_nKey==271)
+      call readLetter(l_nLetter)
+    elseIf (l_nKey==272)
+      l_nLetter=65
+    elseIf (l_nKey==273)
+      l_nLetter=66
+    elseIf (l_nKey==275)
+      if (nH>10)
+        nH=-nPress
+      else
+        nH=20
+      endIf
+    endIf
+    l_nLast=0
+    if (l_nLetter==65)
+      l_pT[0]=pA1
+      l_pT[1]=pA2
+      l_pT[2]=pA3
+      l_pT[3]=pA4
+      l_pT[4]=pA5
+      l_nLast=4
+    elseIf (l_nLetter==66)
+      l_pT[0]=pB1
+      l_pT[1]=pB2
+      l_pT[2]=pB3
+      l_pT[3]=pB4
+      l_pT[4]=pB5
+      l_pT[5]=pB6
+      l_nLast=5
+    endIf
+    if (l_nLast>0)
+      // check the taught points before anything moves
+      if (nPress<0 or nPress>2)
+        sMsg="HATA: nPress 0 ile 2 arasi olmali"
+      endIf
+      l_pUp=jointToPoint(tPen,world,jStart)
+      l_nDz=l_pUp.trsf.z-l_pT[0].trsf.z
+      if (l_nDz<60 or l_nDz>700)
+        sMsg="HATA: jStart kagittan 10-60 cm yukarida olmali"
+      endIf
+      for l_nI=0 to l_nLast
+        l_pUp=appro(l_pT[l_nI],{0,0,-40,0,0,0})
+        if (abs(l_pT[l_nI].trsf.z-l_pT[0].trsf.z)>10)
+          sMsg="HATA: yuksekligi farkli, nokta "+toString("",l_nI+1)
+        elseIf (l_pUp.trsf.z<l_pT[l_nI].trsf.z+35)
+          sMsg="HATA: kalem dik degil, nokta "+toString("",l_nI+1)
+        elseIf (pointToJoint(tPen,jStart,l_pUp,l_jRes)==false)
+          sMsg="HATA: erisilemiyor, nokta "+toString("",l_nI+1)
+        elseIf (pointToJoint(tPen,l_jRes,l_pT[l_nI],l_jRes)==false)
+          sMsg="HATA: erisilemiyor, nokta "+toString("",l_nI+1)
+        endIf
+        for l_nK=0 to l_nI-1
+          if (distance(l_pT[l_nI],l_pT[l_nK])<5)
+            sMsg="HATA: ogretilmemis ya da ayni, nokta "+toString("",l_nI+1)
+          endIf
+        endFor
+      endFor
+      if (sMsg=="")
+        cls()
+        putln("HARF: "+chr(l_nLetter))
+        if (nH>10)
+          putln("Havada deneme: kalem kagida degmez")
+        else
+          putln("GERCEK CIZIM")
+        endIf
+        putln("")
+        putln("Cevre bos, kol yuksekte mi?")
+        putln("F1 = CIZ      baska tus = vazgec")
+        l_nKey=get()
+        if (l_nKey==271)
+          putln("Ciziliyor...")
+          if (l_nLetter==65)
+            call A_drawing()
+            sMsg="A bitti."
+          else
+            call B_drawing()
+            sMsg="B bitti."
+          endIf
+        else
+          l_nKey=0
+          sMsg="Vazgecildi."
+        endIf
+      endIf
+    endIf
+  endWhile
+  cls()
+  putln("Program bitti.")
+end
+
+==================== A_drawing ====================
+begin
+  // A:  1 -> 2 -> 3, pen up, 4 -> 5
+  movej(jStart,tPen,mTravel)
+  movej(appro(pA1,{0,0,-nH-20,0,0,0}),tPen,mTravel)
+  movel(appro(pA1,{0,0,-nH,0,0,0}),tPen,mDraw)
+  movel(appro(pA2,{0,0,-nH,0,0,0}),tPen,mDraw)
+  movel(appro(pA3,{0,0,-nH,0,0,0}),tPen,mDraw)
+  // pen up, go to the crossbar
+  movel(appro(pA3,{0,0,-nH-20,0,0,0}),tPen,mTravel)
+  movel(appro(pA4,{0,0,-nH-20,0,0,0}),tPen,mTravel)
+  movel(appro(pA4,{0,0,-nH,0,0,0}),tPen,mDraw)
+  movel(appro(pA5,{0,0,-nH,0,0,0}),tPen,mDraw)
+  movel(appro(pA5,{0,0,-nH-20,0,0,0}),tPen,mTravel)
+  movej(jStart,tPen,mTravel)
+  waitEndMove()
+end
+
+==================== B_drawing ====================
+begin
+  // B in one stroke:  5 -> 1 -> 3 -> 4 -> 5 -> 2 -> 6 -> 4
+  movej(jStart,tPen,mTravel)
+  movej(appro(pB5,{0,0,-nH-20,0,0,0}),tPen,mTravel)
+  movel(appro(pB5,{0,0,-nH,0,0,0}),tPen,mDraw)
+  movel(appro(pB1,{0,0,-nH,0,0,0}),tPen,mDraw)
+  movel(appro(pB3,{0,0,-nH,0,0,0}),tPen,mDraw)
+  movel(appro(pB4,{0,0,-nH,0,0,0}),tPen,mDraw)
+  movel(appro(pB5,{0,0,-nH,0,0,0}),tPen,mDraw)
+  movel(appro(pB2,{0,0,-nH,0,0,0}),tPen,mDraw)
+  movel(appro(pB6,{0,0,-nH,0,0,0}),tPen,mDraw)
+  movel(appro(pB4,{0,0,-nH,0,0,0}),tPen,mDraw)
+  movel(appro(pB4,{0,0,-nH-20,0,0,0}),tPen,mTravel)
+  movej(jStart,tPen,mTravel)
+  waitEndMove()
+end
+
+==================== readLetter ====================
+begin
+  // Message from the PC, 2 bytes: letter + CR.   65 = 'A', 66 = 'B'
+  // Answer: the same 2 bytes, or '?' + CR if it was not A or B
+  x_nLetter=0
+  sMsg=""
+  cls()
+  putln("Bilgisayardan harf bekleniyor...")
+  putln("Esc = geri don")
+  l_nKey=getKey()
+  l_nLast=0
+  l_nLen=0
+  while (x_nLetter==0)
+    if (getKey()==255)
+      l_nRet=clearBuffer(siPC)
+      return
+    endIf
+    l_nRet=sioGet(siPC,l_nByte)
+    if (l_nRet==1)
+      l_nLen=l_nLen+1
+      if (l_nByte==13)
+        l_nTx[0]=63
+        l_nTx[1]=13
+        if (l_nLen==2 and (l_nLast==65 or l_nLast==66))
+          x_nLetter=l_nLast
+          l_nTx[0]=l_nLast
+        else
+          putln("Gecersiz mesaj, tekrar gonderin.")
+        endIf
+        l_nRet=sioSet(siPC,l_nTx)
+        delay(0.5)
+        l_nRet=clearBuffer(siPC)
+        l_nLen=0
+      endIf
+      l_nLast=l_nByte
+    else
+      delay(0.05)
+    endIf
+  endWhile
+end
+
+==================== stop ====================
+begin
+  resetMotion()
+end

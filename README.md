@@ -28,7 +28,9 @@ Bu sayfa, hiç robot kullanmamış birinin iki projeyi **sıfırdan gerçek robo
 | `Proje 2/robot/MECE401_P2` | **Robotun programı** | Robot |
 | `Proje 2/pc` | Kamerayla paleti ve kuleleri okuyup robota yollar | Bilgisayar |
 | `Proje 3/simulasyon` | MATLAB harf tanıma ve çizim önizlemesi. `LetterRecognition` yazınca açılır. | Bilgisayar, robot gerekmez |
-| `Proje 3/robot/MECE401_P3` | **Robotun programı** | Robot |
+| `Proje 3/robot/Aytug_P3` | **Robotun programı** (kağıttaki numaralı noktalarla, bunu kullanın) | Robot |
+| `Proje 3/robot/Aytug_P3_kod.txt` | Aynı kodun metni. Klasör kopyalanamazsa SRS'e elle yapıştırmak için. | Robotun bilgisayarı |
+| `Proje 3/robot/MECE401_P3` | Yedek program: yalnızca 3 kağıt noktası öğretilir, harf ölçüleri sabittir | Robot |
 | `Proje 3/pc` | Kamerayla harfi tanıyıp robota yollar | Bilgisayar |
 | `Ortak/val3_test` | Robot programlarını evde deneyen sanal robot | Bilgisayar |
 
@@ -132,7 +134,7 @@ MATLAB'da klasörü açmak için üstteki klasör çubuğunu kullanın, sonra ko
 Robottaki programın **aynısını** bilgisayarda çalıştırır. Kumandanın ekranında ne göreceğinizi önceden öğrenirsiniz.
 
 1. `Ortak/val3_test` klasörünü açın. Üstteki adres çubuğuna `cmd` yazıp Enter'a basın.
-2. Siyah pencereye `python sanal_robot.py 2` yazın (Proje 3 için `3`).
+2. Siyah pencereye `python sanal_robot.py 2` yazın (Proje 3 için `3`, yedek programı için `3y`).
 3. Program tuş sorunca `F1`, `F2` gibi yazıp Enter'a basın.
 4. Bilgisayar programını da denemek isterseniz `pc/ayarlar.m` içinde `robotIP` değerini `"127.0.0.1"` yapın. **Sonra geri değiştirmeyi unutmayın.**
 
@@ -145,14 +147,16 @@ Kodda bir şey değiştirdiyseniz `python test_projeler.py` yazın. En sonda `TU
 Bu adım **robotun yanındaki bilgisayarda** yapılır, kendi dizüstünüze SRS kurmayın. O bilgisayarda SRS varsa kodu Stäubli'nin kendi denetleyicisinden geçirin:
 
 1. SRS'i açın → **New** ile yeni hücre → kontrolör **CS8C**, robot **TX90XL**, sürüm laboratuvardaki robotla aynı (s7.x).
-2. Windows'ta `MECE401_P2` ve `MECE401_P3` klasörlerini hücrenin `usr\usrapp` klasörüne kopyalayın. Hücreyi kapatıp yeniden açın.
+2. Hücreyi kapatın. Windows'ta `Proje 2/robot/MECE401_P2` ve `Proje 3/robot/Aytug_P3` klasörlerini hücrenin `usr\usrapp` klasörüne kopyalayın. Hücreyi yeniden açın.
+   - **`usrapp` nerede?** SRS'te elle bir uygulama açtıysanız (bizde adı `Aytug`), Windows'ta onun bir dosyasını aratın, örneğin `A_drawing.pgx`. Dosyanın durduğu `Aytug` klasörünün bir üstü `usrapp` klasörüdür.
+   - Elle açılan `Aytug` uygulaması bu depoda yoktur, yalnızca o bilgisayardadır. `Aytug_P3` onun yerine geçer.
 3. Uygulamayı seçip **Check syntax** çalıştırın. Hata sayısı 0 olmalı. Hata çıkarsa ekran görüntüsünü saklayın.
 
 > SRS'te değişiklik **kaydetmek** için USB lisans anahtarı (dongle) gerekir. Bakmak ve denetlemek için gerekmez.
 
 ### 2.5 Laboratuvara götürülecekler
 
-- [ ] İçinde `MECE401_P2` ve `MECE401_P3` klasörleri olan **USB bellek**: FAT32, tercihen 2 GB veya altı. Biçimlendirmek için: Bu Bilgisayar → belleğe sağ tık → Biçimlendir → FAT32 (**içindeki her şey silinir**).
+- [ ] İçinde `MECE401_P2` ve `Aytug_P3` klasörleri olan **USB bellek**: FAT32, tercihen 2 GB veya altı. Biçimlendirmek için: Bu Bilgisayar → belleğe sağ tık → Biçimlendir → FAT32 (**içindeki her şey silinir**).
 - [ ] [2.1](#21-kurulacaklar)'deki gibi hazırlanmış, [denemesi yapılmış](#dizüstü-hazır-mı-evde-deneyin-5-dakika) **dizüstü** ve şarj aleti. Proje klasörü içinde olsun.
 - [ ] Varsa USB kamera ve onu sabitleyecek ayak ya da bant
 - [ ] Mümkünse yedek olarak hazırlanmış ikinci bir dizüstü
@@ -224,7 +228,7 @@ Menü adları robotun yazılım sürümüne göre biraz değişebilir.
 
 > **Bizim laboratuvarda önerilen yol** (24.12.2026'da robotu kullanan bir gruptan öğrenildi): VAL3 işi **robotun yanındaki bilgisayarda** yapılıyor, robota **ethernet** ile bağlanılıyor. Kendi bilgisayarınıza SRS kurmanız gerekmez.
 >
-> 1. `MECE401_P2` ve `MECE401_P3` klasörlerini USB bellekle **robotun bilgisayarına** götürün. Kodu elle yazmayın.
+> 1. `MECE401_P2` ve `Aytug_P3` klasörlerini USB bellekle **robotun bilgisayarına** götürün. Kodu elle yazmayın.
 > 2. Soketi kurun ([4.1](#41-soket-ayarı-bir-kez-yapılır-programı-açmadan-önce)).
 > 3. SRS'te denetleyin ([2.4](#24-srs-varsa-isteğe-bağlı-önerilir)) ve robota gönderin ([4.3](#43-usb-yerine-ağ-kablosuyla-yükleme-srs-ya-da-filezilla)).
 > 4. Kendi dizüstünüz yalnızca **MATLAB ve kamera** için bağlanır ([4.4](#44-bilgisayarı-robota-bağlama)). Ethernet girişi yoksa laboratuvar sorumlusunda USB-ethernet çevirici var.
@@ -252,14 +256,14 @@ Başka grupların soketlerini **silmeyin**. Listede `5000` portunu kullanan baş
 
 ### 4.2 Programı USB ile kopyalama
 
-1. USB belleğin **ana dizininde** `MECE401_P2` ve `MECE401_P3` klasörleri olsun. İçlerindeki dosyaları tek tek değil, **klasörü bütün olarak** kopyalayın.
+1. USB belleğin **ana dizininde** `MECE401_P2` ve `Aytug_P3` klasörleri olsun. İçlerindeki dosyaları tek tek değil, **klasörü bütün olarak** kopyalayın.
 2. Belleği kabinetin USB girişine takın.
 3. **Main menu → Application manager → Open** → disk olarak **USB** → `MECE401_P2` → **OK**.
 4. Programın adı üzerindeyken **Exp.** (Export) → hedef olarak **Disk** seçin, adı değiştirmeyin → **OK**. Program artık robotun içinde.
 5. USB'den açtığınızı **Clo.** (Close) ile kapatın. Belleği çıkarın.
 6. **Open** → **Disk** → `MECE401_P2` → **OK**. **Bundan sonra hep Disk'tekini kullanın.**
 
-`MECE401_P3` için de aynısını yapın. Çalışırken **aynı anda yalnızca bir program açık olsun**: Proje 3'e geçerken Proje 2'yi **Clo.** ile kapatın.
+`Aytug_P3` için de aynısını yapın. Çalışırken **aynı anda yalnızca bir program açık olsun**: Proje 3'e geçerken Proje 2'yi **Clo.** ile kapatın.
 
 ### 4.3 USB yerine ağ kablosuyla yükleme (SRS ya da FileZilla)
 
@@ -267,7 +271,7 @@ Başka grupların soketlerini **silmeyin**. Listede `5000` portunu kullanan baş
 
 **SRS ile.** Aktarma için USB lisans anahtarı (dongle) gerekmez. Anahtar yalnızca SRS'in içinde kod düzenleyip **kaydetmek** için gerekir.
 
-1. `MECE401_P2` ve `MECE401_P3` klasörlerini SRS hücresinin `usr\usrapp` klasörüne kopyalayın ([2.4](#24-srs-varsa-isteğe-bağlı-önerilir)).
+1. `MECE401_P2` ve `Aytug_P3` klasörlerini SRS hücresinin `usr\usrapp` klasörüne kopyalayın ([2.4](#24-srs-varsa-isteğe-bağlı-önerilir)).
 2. Üstteki **Home** şeridinden **Transfer Manager**'ı açın. Robotun IP'sini yazın. Kullanıcı `default`, şifre boş (okul değiştirmediyse).
 3. Solda bilgisayar, sağda robot görünür. **Soldaki** iki uygulamayı işaretleyin, oku **soldan sağa** çevirin, **Transfer**'e basın.
 
@@ -420,29 +424,29 @@ Robot kolu fotoğraflarda **görünmesin**. Işığı da değiştirmeyin.
 
 ### 7.2 Noktaları öğretme
 
-![Proje 3 noktaları](gorseller/proje3_noktalar.svg)
+![Proje 3 noktaları](gorseller/aytug_p3_noktalar.svg)
 
-**Hazırlık:** **Application manager**'da Proje 2 açıksa **Clo.** ile kapatın, `MECE401_P3` programını **açın** (çalıştırmayın). Hareket ekranında **Sel.** menüsünden tool olarak `tPen`, frame olarak `world` seçin.
+**Hazırlık:** **Application manager**'da Proje 2 açıksa **Clo.** ile kapatın, `Aytug_P3` programını **açın** (çalıştırmayın). Hareket ekranında **Sel.** menüsünden tool olarak `tPen`, frame olarak `world` seçin.
 
-"Sağ" ve "yukarı", harfi okuyacak kişinin kağıda baktığı yöne göredir.
-
-Üç nokta için (`pOrigin`, `pPaperX`, `pPaperY`) sırayla:
+Kağıda kurşun kalemle ince bir A ve B çizip noktaları numaralayın. İki harf aynı kağıtta ya da yan yana iki kağıtta olabilir, yükseklikleri aynı olmalı. Sonra A için `pA1` … `pA5`, B için `pB1` … `pB6` noktalarının her birinde:
 
 1. **Frame** moduyla kalemi noktanın üstüne getirin.
 2. En düşük hızda `Z−` ile, kalem kağıda **hafifçe değene kadar** inin. Kağıtta küçük bir nokta oluşsun, yeter.
 3. Hareket ekranındaki listeden noktayı seçin → **Here** → **OK**.
 4. `Z+` ile yukarı çıkın.
 
-**`jStart`:** Kalemi kağıttan en az 10 cm yukarı kaldırın → `jStart` → **Here** → **OK**.
+**`jStart`:** Kalemi kağıttan 10-60 cm yukarı kaldırın → `jStart` → **Here** → **OK**.
 
-**Save** ile kaydedin. X ile Y'yi ters öğretirseniz program bunu anlar, "kagit yonu ters" yazar ve hareket etmez.
+**Save** ile kaydedin. Yalnızca A'yı öğretip önce onu deneyebilirsiniz. Eksik, eğik ya da erişilemeyen nokta varsa program numarasını yazar ve hareket etmez. Numaraları karıştırırsanız program bunu **anlamaz**, harf bozuk çizilir. Havada deneme bu yüzden önemlidir.
+
+> **Zaman azsa:** Yedek program `MECE401_P3` 11 nokta yerine 3 kağıt noktası ister ([çizimi](gorseller/proje3_noktalar.svg)): `pOrigin`, `pPaperX`, `pPaperY` ve `jStart`. Çalıştırması aynıdır, kalem baskısı `nPenZ` ile ayarlanır (`-0.5` daha çok bastırır). X ile Y'yi ters öğretirseniz "kagit yonu ters" yazar ve hareket etmez.
 
 ### 7.3 Çalıştırma
 
 1. Programı [Bölüm 5](#5-programı-başlatma-her-iki-projede-aynı)'teki gibi başlatın. Ekranda **"MOD: HAVADA DENEME"** yazar: robot harfi kağıdın 20 mm **üstünde** çizer, kalem değmez. Program her açılışta bu modla başlar.
 2. **F2** (elle A) → **F1 = CIZ**. Kolun yolunu izleyin. Sonra **F3** (elle B) ile aynısını yapın.
 3. İkisi de düzgünse **F5** ile **"GERCEK CIZIM"** moduna geçin. Yine F2 → F1 ile A çizdirin.
-4. Kalem yazmıyorsa ya da fazla bastırıyorsa: önce **F8** ile programdan çıkın. **Application manager → MECE401_P3 → Global data → num → `nPenZ`** değerini değiştirin: `-0.5` yarım milimetre daha bastırır, `0.5` yarım milimetre kaldırır. −2 ile 2 arası kabul edilir. **Save** yapıp programı yeniden başlatın.
+4. Kalem yazmıyorsa ya da fazla bastırıyorsa: önce **F8** ile programdan çıkın. **Application manager → Aytug_P3 → Global data → num → `nPress`** değerini değiştirin: `0.5` yarım milimetre daha bastırır. 0 ile 2 arası kabul edilir. Fazla bastırıyorsa noktaları kağıda daha hafif değerek yeniden öğretin. **Save** yapıp programı yeniden başlatın.
 5. Eski kağıdın **aynı yerine** yeni kağıt bantlayın (noktaları yeniden öğretmek gerekmez). Ekranda "GERCEK CIZIM" yazdığından emin olun. Şimdi asıl gösteri:
    1. Kumandada **F1**: "Bilgisayardan harf bekleniyor".
    2. MATLAB'da `Proje 3/pc` klasörünü açın, `HarfRobot` yazın.
@@ -469,7 +473,10 @@ Robot kolu fotoğraflarda **görünmesin**. Işığı da değiştirmeyin.
 | `HATA: nPartH ...` | Parça boyunu girin ([6.2](#62-noktaları-öğretme)). |
 | `HATA: jStart cok alcak` | Kolu daha yukarı alıp `jStart`'ı yeniden öğretin. |
 | `HATA: erisilemiyor` | O yer robota çok uzak. Paleti ya da kağıdı yaklaştırıp noktaları yeniden öğretin. |
-| `HATA: kagit yonu ters` | `pPaperX` ile `pPaperY` karışmış. |
+| `HATA: jStart kagittan 10-60 cm ...` | `jStart` öğretilmemiş, çok alçak ya da çok yüksek. Yeniden öğretin. |
+| `HATA: yuksekligi farkli, nokta 3` | O nokta kağıda değmeden öğretilmiş ya da hiç öğretilmemiş. Yazan numarayı yeniden öğretin. 1 numara hiç öğretilmediyse de başka bir numara yazabilir. |
+| `HATA: kalem dik degil` | Tutucu dik aşağı değil ([3.3](#33-kolu-elle-hareket-ettirme)). |
+| `HATA: kagit yonu ters` (yedek program) | `pPaperX` ile `pPaperY` karışmış. |
 | Program açılırken `siPC` ya da `Socket` hatası | Soketi ([4.1](#41-soket-ayarı-bir-kez-yapılır-programı-açmadan-önce)) programı açmadan önce kurun. Adı tam `MECE401` olmalı. Sonra programı kapatıp açın. |
 | Tutucu **ters** çalışıyor (açması gerekirken kapanıyor) | Sorumluya söyleyin: hava hortumları yer değiştirebilir ya da Control panel → I/O'da valfin mantığı *inversed* yapılabilir. |
 | Tutucu hiç çalışmıyor | Başka valfe bağlı olabilir. **Global data → tool → `tTool` → Edit** içinde çıkışı değiştirin. |
@@ -523,10 +530,11 @@ Robot kolu fotoğraflarda **görünmesin**. Işığı da değiştirmeyin.
 |---|---|
 | A ile B'yi ayırt etmek | `Proje 3/pc/recognizeLetter.m`: harfteki kapalı bölgeleri sayar (A = 1, B = 2) ve yerlerine bakar |
 | Bilgiyi robota yollamak | `Proje 3/pc/robotaHarf.m` → TCP, port 5000 → `readLetter.pgx` |
-| Harfi çizmek | `drawA.pgx` (düz çizgiler, `movel`), `drawB.pgx` (yaylar için `movec`) |
-| Kağıdın yerini bulmak | `preparePaths.pgx`: 3 noktadan `setFrame` |
+| Harfi çizmek | `A_drawing.pgx`, `B_drawing.pgx`: öğretilen noktalar arasında düz çizgi (`movel`) |
+| Kalemi kaldırmak, havada deneme | `appro` ile noktanın 20 mm üstü |
+| Hareketten önce noktaları denetlemek | `start.pgx` |
 
-Ölçüler raporla aynıdır: A 60 × 80 mm, B 35 × 80 mm, yay yarıçapı 20 mm.
+Harfin boyutu öğretilen noktalar kadardır, B köşelidir. Yedek program `MECE401_P3` ise ölçüleri raporla aynı tutar (A 60 × 80 mm, B 35 × 80 mm, yay yarıçapı 20 mm). Bunu `preparePaths.pgx` içinde 3 noktadan `setFrame` ile hesaplar, B'nin yaylarını `movec` ile çizer.
 
 ### Bilgisayar ile robot arasındaki mesajlar
 

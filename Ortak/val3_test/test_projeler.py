@@ -1,4 +1,4 @@
-"""Robota gidecek iki VAL3 uygulamasını sanal robotta dener.
+"""Robota gidecek VAL3 uygulamalarını sanal robotta dener.
 
     python test_projeler.py
 
@@ -12,6 +12,7 @@ from val3sim import App, Machine, Val3Error
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 P2 = App(os.path.join(ROOT, "Proje 2", "robot", "MECE401_P2"))
 P3 = App(os.path.join(ROOT, "Proje 3", "robot", "MECE401_P3"))
+PA = App(os.path.join(ROOT, "Proje 3", "robot", "Aytug_P3"))
 F1, F2, F3, F5, F8, ESC = 271, 272, 273, 275, 278, 255
 H, R, GRASP = 40.0, 15.0, 25.0          # parça boyu, yarıçapı, tutma yüksekliği
 
@@ -250,8 +251,82 @@ def test_p3_tcp():
     print("ok  P3: A ve B harfi TCP ile alindi, gecersizler reddedildi")
 
 
+# ------------------------------------------------------ Proje 3, Aytug_P3
+A5 = {1: (0, 0), 2: (30, 80), 3: (60, 0), 4: (15, 40), 5: (45, 40)}
+B6 = {1: (0, 80), 2: (0, 0), 3: (40, 80), 4: (40, 40), 5: (0, 40), 6: (40, 0)}
+
+
+def teach_letters(m, o=(700.0, -50.0, -200.0), letters="AB"):
+    """Kağıttaki numaralı noktalar: A için 5, B için 6."""
+    m.teach("jStart", (600, 0, o[2] + 300))
+    for l, pts in (("A", A5), ("B", B6)):
+        for i, (x, y) in pts.items():
+            if l in letters: m.teach("p%s%d" % (l, i), (o[0] + x, o[1] + y, o[2]))
+    return o
+
+
+def draw_a(keys, change=None, port=None, letters="AB"):
+    m = Machine(PA, keys, port=port); o = teach_letters(m, letters=letters); h, ink = [], []
+
+    def move(_, t, k):
+        h.append(t[2] - o[2])
+        ink.append((t[0] - o[0], t[1] - o[1]) if h[-1] < 0.001 else None)
+    m.on_move = move
+    if change: change(m)
+    m.run()
+    return m, h, sum(math.dist(a, b) for a, b in zip(ink, ink[1:]) if a and b)
+
+
+def test_a_letters():
+    m, h, ink = draw_a([F2, F1, F3, F1, F8]); assert ink == 0 and abs(min(h) - 20) < 0.01
+    for key, length in ((F2, 2 * math.hypot(30, 80) + 30), (F3, 2 * 80 + 3 * 40)):
+        m, h, ink = draw_a([F5, key, F1, F8])
+        assert min(h) > -0.01 and abs(ink - length) < 3, (ink, length)
+        assert m.moves[-1][0] == "jstart"
+    m, h, _ = draw_a([F5, F2, F1, F3, F1, F8], lambda m: m.g["nPress"].__setitem__(0, 0.5))
+    assert abs(min(h) + 0.5) < 0.01
+    m, _, _ = draw_a([F2, F1, F8], letters="A"); assert m.moves      # yalnızca A öğretilmiş
+    print("ok  P3 (Aytug_P3): A ve B ogretilen noktalardan geciyor, havada denemede kalem degmedi")
+
+
+def test_a_guards():
+    def bad(key, change, text):
+        m, _, _ = draw_a([key, F8], change); assert not m.moves and text in "".join(m.log), "".join(m.log)
+    X, Y, Z = 700, -50, -200
+    zero = lambda m, n: m.g[n][0]["trsf"].update(dict.fromkeys(("x", "y", "z", "rx", "ry", "rz"), 0.0))
+    bad(F2, lambda m: zero(m, "pA3"), "nokta 3")
+    bad(F3, lambda m: [zero(m, "pB%d" % i) for i in B6], "HATA")
+    bad(F3, lambda m: m.teach("pB6", (X + 40, Y, Z + 15)), "yuksekligi farkli")
+    bad(F3, lambda m: m.teach("pB6", (X + 40, Y + 40, Z)), "ogretilmemis ya da ayni")
+    bad(F2, lambda m: m.teach("jStart", (600, 0, Z + 30)), "jStart")
+    bad(F2, lambda m: m.teach("jStart", (100, 0, 1400)), "jStart")
+    bad(F2, lambda m: m.teach("pA1", (X, Y, Z), (0, 0, 0)), "dik degil")
+    bad(F2, lambda m: m.teach("pA3", (1445, Y, Z)), "erisilemiyor")
+    bad(F2, lambda m: m.g["nPress"].__setitem__(0, 5.0), "nPress")
+    m, _, _ = draw_a([F2, F8, F3, F2, F8]); assert not m.moves        # F1 ile onay verilmedi
+    print("ok  P3 (Aytug_P3): eksik, egik, uzak ya da farkli yukseklikte nokta -> hareket yok")
+
+
+def test_a_tcp():
+    port, got = free_port(), []
+    th = threading.Thread(target=lambda: [got.append(exchange(port, d, 2)) or time.sleep(0.1)
+                                          for d in (b"C\r", b"B\r", b"A\r")], daemon=True)
+    th.start()
+    m, _, _ = draw_a([F1, F1, F1, F1, F8], port=port); th.join(5)
+    assert got == [b"?\r", b"B\r", b"A\r"], got
+    assert "B bitti." in "".join(m.log) and "A bitti." in "".join(m.log)
+    print("ok  P3 (Aytug_P3): A ve B harfi TCP ile alindi, gecersiz reddedildi")
+
+
+def test_a_text():
+    """Elle yapıştırma metni, uygulamadaki kodla aynı kalsın."""
+    with open(os.path.join(ROOT, "Proje 3", "robot", "Aytug_P3_kod.txt"), encoding="utf-8") as f: text = f.read()
+    for p in PA.progs.values(): assert "\n".join(p.lines) in text, p.name + " differs from Aytug_P3_kod.txt"
+
+
 if __name__ == "__main__":
-    print("ok  sozdizimi: %s (%d program), %s (%d program)" % (P2.name, len(P2.progs), P3.name, len(P3.progs)))
-    for f in (test_p2_random, test_p2_runs, test_p2_stop, test_p2_guards, test_p2_tcp, test_p3_letters, test_p3_guards, test_p3_tcp):
+    print("ok  sozdizimi: " + ", ".join("%s (%d program)" % (a.name, len(a.progs)) for a in (P2, P3, PA)))
+    for f in (test_p2_random, test_p2_runs, test_p2_stop, test_p2_guards, test_p2_tcp, test_p3_letters, test_p3_guards, test_p3_tcp,
+              test_a_letters, test_a_guards, test_a_tcp, test_a_text):
         f()
     print("TUM TESTLER GECTI")
