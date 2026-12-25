@@ -2,7 +2,7 @@
 <Programs xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://www.staubli.com/robotics/VAL3/Program/2">
   <Program name="stop">
     <Code><![CDATA[begin
-  // called by the system when the Stop key of the pendant is used
+  // Stop tusunda calisir: bekleyen hareketleri iptal eder
   resetMotion()
 end]]></Code>
   </Program>

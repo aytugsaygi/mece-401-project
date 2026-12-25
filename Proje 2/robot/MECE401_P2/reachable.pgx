@@ -10,7 +10,7 @@
       <Local name="l_pUp" type="pointRx" xsi:type="array" size="1" />
     </Locals>
     <Code><![CDATA[begin
-  // true if both the position and the safe point above it can be reached
+  // Kol noktaya ve onun ustune yetisebilir mi? (ters kinematik)
   l_pUp=x_pPos
   l_pUp.trsf.z=nZSafe
   x_bOk=pointToJoint(tTool,jStart,l_pUp,l_jRes)

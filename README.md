@@ -1,127 +1,777 @@
 # MECE 401 – Proje 2 ve Proje 3 (Stäubli TX90XL robot kolu)
 
-## Proje 3 kodu ve açıklamaları (hoca sorarsa)
+## Kodlar ve kısa açıklamaları (hoca sorarsa)
 
-Bu bölümdeki kodlar `Proje 3/robot/Aytug_P3` ve `Proje 3/pc` klasörlerindekiyle aynıdır. `//` ile başlayan satırlar açıklamadır, robot onları atlar.
+Kodu görmek için üstüne tıklayın. `//` (MATLAB'da `%`) ile başlayanlar açıklamadır.
 
-- [Program nasıl akıyor?](#program-nasıl-akıyor)
-- [`sioGet` ne alıyor?](#sioget-ne-alıyor)
-- [Sık sorulanlar](#sık-sorulanlar)
-- [Değişkenler](#değişkenler)
-- [Robot kodları](#robot-kodları-val3): [start](#1-start-ana-program), [readLetter](#2-readletter-harfi-matlabdan-alır), [A_drawing](#3-a_drawing-a-harfini-çizer), [B_drawing](#4-b_drawing-b-harfini-çizer), [stop](#5-stop)
-- [MATLAB kodları](#matlab-kodları): [recognizeLetter](#6-recognizeletterm-harfi-tanır), [robotaHarf](#7-robotaharfm-harfi-robota-yollar)
-
-### Program nasıl akıyor?
-
-```
-MATLAB (dizüstü)                                 ROBOT (VAL3)
-HarfRobot:       kameradan fotoğraf çeker        start:      menüyü gösterir, F1'e basılır
-recognizeLetter: boşlukları sayar, A mı B mi?    readLetter: sioGet ile harfi bekler
-robotaHarf:      65 ve 13'ü yollar  ──────────>  sioGet:     65 ve 13'ü okur
-robotaHarf:      yanıtı kontrol eder  <────────  sioSet:     aynı 2 baytı geri yollar
-                                                 start:      noktaları denetler, F1 onayı bekler
-                                                 A_drawing:  harfi çizer
-```
-
-### `sioGet` ne alıyor?
-
-**Kısa cevap:** MATLAB'ın tanıdığı harfi alıyor. Harf ağ üzerinden **ASCII kodu** olarak, yani bir sayı olarak geliyor.
-
-```c
-l_nRet=sioGet(siPC,l_nByte)
-```
-
-| Parça | Anlamı |
-|---|---|
-| `sioGet` | Soketten (ağ bağlantısından) veri okuyan VAL3 komutu |
-| `siPC` | Nereden okunacağı: kabinetteki `MECE401` soketi, port 5000 |
-| `l_nByte` | **Gelen veri.** Her okumada 1 bayt: `65` = A, `66` = B, `13` = mesaj bitti |
-| `l_nRet` | Kaç bayt okunduğu: `1` = veri geldi, `-1` = süre doldu ya da bağlantı yok |
-
-A harfi için sırayla şunlar olur:
-
-1. İlk `sioGet`: `l_nByte = 65`. Program bunu `l_nLast` içinde saklar.
-2. İkinci `sioGet`: `l_nByte = 13`. Mesaj bitti demektir, program saklanan 65'e bakar ve harfin A olduğunu anlar.
-3. `sioSet` aynı iki baytı (65, 13) MATLAB'a geri yollar. MATLAB böylece robotun harfi doğru aldığını bilir.
-
-**Fotoğraf robota gitmez.** Görüntüyü MATLAB işler, robota yalnızca 2 bayt gelir.
-
-### Sık sorulanlar
+### Ortak sorular
 
 | Soru | Cevap |
 |---|---|
-| Robot harfi kendisi mi tanıyor? | Hayır. Harfi MATLAB tanır, robot yalnızca sonucu alır ve çizer. |
-| A ile B nasıl ayırt ediliyor? | Kapalı boşluklar sayılır: A'da 1, B'de 2 tane vardır. Boşluğun yeri de kontrol edilir. |
-| `movej` ile `movel` farkı ne? | `movej` eklemleri döndürerek gider, yol düz olmayabilir. `movel` kalemi düz çizgide götürür, harf bununla çizilir. |
-| `appro` ne yapıyor? | Öğretilen noktanın biraz uzağındaki yeri hesaplar. `{0,0,-20,0,0,0}` noktanın 20 mm üstüdür. |
-| Neden eksi z yukarı? | z ekseni kalemin gösterdiği yöndür, kalem aşağı bakar. Eksi z bu yüzden yukarıdır. |
-| `nH` ne? | Kalemin öğretilen noktadan yüksekliği. Havada denemede 20 mm, gerçek çizimde 0. |
-| `mDraw`, `mTravel` ne? | Hız ayarları. Çizerken en çok 30 mm/s, kalem havadayken en çok 100 mm/s. |
-| `blend=off` ne? | Kol her noktaya tam gider, köşeleri yuvarlatmaz. |
-| `waitEndMove` neden var? | Robot hareketleri sıraya koyar, program beklemeden ilerler. Bu komut çizim bitene kadar bekletir. |
-| `jStart` ne? | Kağıttan yüksekte, güvenli başlangıç duruşu. Her çizim burada başlar ve biter. |
-| `tPen` ne? | Takım (tool) tanımı: kalem ucunun robot bileğine göre yeri. |
-| `pointToJoint` ne? | Kol o noktaya yetişebiliyor mu diye bakar (ters kinematik). Yetişemezse `false` verir. |
-| 271, 272 gibi sayılar ne? | Kumanda tuşlarının kodları: F1 = 271, F2 = 272, F3 = 273, F5 = 275, F8 = 278, Esc = 255. |
-| Koordinatlar kodda neden yok? | Noktalar kolu elle götürüp **Here** ile öğretilir, robottaki `.dtx` dosyasında durur. |
+| `sioGet` ne alıyor? | MATLAB'ın ağdan yolladığı mesajı, her seferinde 1 bayt. Gelen bayt `l_nByte`'a yazılır. **Proje 3:** harfin kodu (65 = A, 66 = B), sonra 13. **Proje 2:** `P`, 8 yuva, 2 kule, sonra 13. |
+| 13 ne? | Mesajın bittiğini gösterir (CR). |
+| `sioSet` ne? | Robotun yanıtını MATLAB'a yollar. |
+| `siPC` ne? | MATLAB'ın bağlandığı soket (`MECE401`, port 5000). |
+| Fotoğraf robota gidiyor mu? | Hayır. Fotoğrafı MATLAB işler, robota yalnızca sonuç gelir. |
+| `movej` / `movel` | Eklem hareketi / düz çizgi hareketi. |
+| `appro`, `compose` | Öğretilen noktayı kaydırır, örneğin 20 mm üstünü verir. |
+| `pointToJoint` | Kol o noktaya yetişebiliyor mu diye bakar (ters kinematik). |
+| `waitEndMove` | Hareket bitene kadar bekler. |
+| 271, 272 gibi sayılar | Tuş kodları: F1 = 271, F2 = 272 … F8 = 278, Esc = 255. |
+| Koordinatlar nerede? | Kodda değil. Kumandada **Here** ile öğretilir, robottaki `.dtx` dosyasında durur. |
+| İsimlerin baş harfi | `p` nokta, `j` eklem duruşu, `n` sayı, `s` yazı, `b` doğru/yanlış, `t` takım, `m` hız. `l_` yerel, `x_` parametre. |
 
-### Değişkenler
+### Proje 2: rastgele al-yerleştir
 
-İsmin başındaki harf türünü gösterir: `p` nokta, `j` eklem duruşu, `n` sayı, `s` yazı, `t` takım, `m` hız ayarı, `si` soket. `l_` yalnızca o programda kullanılan (yerel), `x_` programlar arasında geçen (parametre) demektir.
+Akış: durumu al → bitti mi bak → rastgele işlem seç → parçayı taşı → tekrarla.
 
-| Değişken | Ne tutuyor? |
-|---|---|
-| `pA1` … `pA5`, `pB1` … `pB6` | A ve B'nin öğretilen noktaları ([yerleri](gorseller/aytug_p3_noktalar.svg)) |
-| `jStart` | Başlangıç duruşu |
-| `tPen` | Kalem ucu |
-| `mDraw`, `mTravel` | Çizim hızı, havada geçiş hızı |
-| `nH`, `nPress` | Kalemin yüksekliği, istenirse fazladan bastırma (mm) |
-| `siPC` | MATLAB'ın bağlandığı soket |
-| `sMsg` | Menüde gösterilen mesaj |
-| `l_nKey` | Basılan tuşun kodu |
-| `l_nLetter`, `x_nLetter` | Harf: 65 = A, 66 = B, 0 = yok |
-| `l_pT`, `l_nLast` | Denetlenen harfin nokta listesi ve son sıra numarası |
-| `l_nByte`, `l_nLast` (readLetter'da) | Şu an gelen bayt, bir önceki bayt |
-| `l_nTx` | MATLAB'a geri yollanan yanıt |
-
-### Robot kodları (VAL3)
-
-#### 1. `start`: ana program
+<details>
+<summary><code>start</code>: ana program</summary>
 
 ```c
 begin
-  // ===== PROJE 3 ANA PROGRAM: Run'a basinca burasi calisir =====
-  // Gorevi: menuyu gosterir, harfi alir, noktalari denetler, cizim programini cagirir.
+  // Ana program: rastgele al-yerlestir (A = palet, B = iki kule)
+  // kumanda ekranini ac
+  userPage()
+  cls()
+  title("MECE401 PROJE 2")
+  // hizlar ve ilk degerler
+  call init()
+  // yuva ve kule konumlarini hesapla
+  call calcPoints(l_bOk)
+  if (l_bOk==false)
+    return
+  endIf
+  // baslangic durumu: kameradan ya da elle
+  call readState(l_bOk)
+  if (l_bOk==false)
+    putln("Iptal edildi.")
+    return
+  endIf
+  call showState()
+  putln("")
+  putln("Tutucu BOS mu? Cevre bos mu?")
+  putln("F1 = BASLA    baska tus = iptal")
+  // F1 gelmeden robot hareket etmez
+  l_nKey=get()
+  if (l_nKey!=271)
+    putln("Iptal edildi.")
+    return
+  endIf
 
-  // --- 1) EKRAN ---
-  // userPage: kumandada kullanici ekranini acar, cls: ekrani siler, title: baslik yazar
+  // paralel gorev: robot calisirken durdurma tusunu dinler
+  taskCreate "stopKey",20,keyListener()
+
+  // baslangic durusu, tutucuyu ac
+  movej(jStart,tTool,mNomSpeed)
+  open(tTool)
+  // bitis kosuluna kadar tekrarla
+  while (bFinish==false)
+    call checkEnd()
+    if (bFinish==false)
+      // F8 / Esc basildiysa eldeki islem bitti, dur
+      if (bStopReq==true)
+        bFinish=true
+        sReason="STOP tusuna basildi"
+      else
+        // rastgele islem sec
+        call selectMove()
+        call showState()
+        if (nProcess==1)
+          // islem 1: palet -> kule
+          call pickNplace(nSlot,nTower)
+        else
+          // islem 2: kule -> palet
+          call pickNback(nSlot,nTower)
+        endIf
+        nCount=nCount+1
+      endIf
+    endIf
+  endWhile
+  movej(jStart,tTool,mNomSpeed)
+  // hareket bitince dinleyiciyi kapat
+  waitEndMove()
+  taskKill("stopKey")
+  nProcess=0
+  call showState()
+  putln("")
+  putln("BITTI: "+sReason)
+end
+```
+
+</details>
+
+<details>
+<summary><code>init</code>: hızlar ve ilk değerler</summary>
+
+```c
+begin
+  // Hizlar, ilk degerler ve rastgele sayi baslangici
+  // normal hiz: % ve tvel = mm/s
+  mNomSpeed.accel=20
+  mNomSpeed.vel=20
+  mNomSpeed.decel=20
+  mNomSpeed.tvel=250
+  mNomSpeed.rvel=60
+  mNomSpeed.blend=off
+  // parcaya yaklasirken yavas hiz
+  mSlow=mNomSpeed
+  mSlow.tvel=40
+  // tutucu acilip kapaninca beklenen sure (s)
+  tTool.otime=0.5
+  tTool.ctime=0.5
+
+  // durum degiskenlerini sifirla
+  bStopReq=false
+  bFinish=false
+  sReason=""
+  nCount=0
+  nProcess=0
+
+  // rastgele sayi tohumlari saatten alinir
+  l_nT=roundDown(clock()*1000)
+  nS1=1+(l_nT%30000)
+  nS2=1+((l_nT*7+13)%30000)
+  nS3=1+((l_nT*31+101)%30000)
+  for l_nI=1 to 20
+    call randInt(2,l_nDummy)
+  endFor
+end
+```
+
+</details>
+
+<details>
+<summary><code>calcPoints</code>: 5 noktadan 8 yuva ve 2 kuleyi hesaplar</summary>
+
+```c
+begin
+  // 5 ogretilen noktadan 8 yuva, 2 kule ve guvenli yuksekligi hesaplar
+  // denetim: hata varsa kol hareket etmez
+  x_bOk=false
+  if (nPartH<=0)
+    putln("HATA: nPartH (parca boyu, mm) girin.")
+    return
+  endIf
+  if (distance(pSlot1,pSlot4)<30 or distance(pSlot1,pSlot8)<15)
+    putln("HATA: pSlot1/pSlot4/pSlot8 ogretilmemis")
+    return
+  endIf
+  if (distance(pTower1,pTower2)<20 or distance(pSlot1,pTower1)<20)
+    putln("HATA: pTower1/pTower2 ogretilmemis")
+    return
+  endIf
+  // palet koordinat sistemi: merkez yuva 1, X yuva 4'e, Y yuva 8'e
+  l_nErr=setFrame(pSlot1,pSlot4,pSlot8,fPallet)
+  if (l_nErr!=0)
+    putln("HATA: palet noktalari ayni hizada")
+    return
+  endIf
+  // yuvalar arasi mesafe
+  l_nDx=distance(pSlot1,pSlot4)/3
+  l_nDy=distance(pSlot1,pSlot8)
+  // dizilis: ust sira 8 7 6 5, alt sira 1 2 3 4
+  for l_nI=1 to 4
+    pA[l_nI]=compose(pSlot1,fPallet,{l_nDx*(l_nI-1),0,0,0,0,0})
+    pA[9-l_nI]=compose(pSlot1,fPallet,{l_nDx*(l_nI-1),l_nDy,0,0,0,0})
+  endFor
+  // kule yerleri
+  pB[1]=pTower1
+  pB[2]=pTower2
+
+  // en yuksek noktayi bul
+  l_nTop=pB[1].trsf.z
+  if (pB[2].trsf.z>l_nTop)
+    l_nTop=pB[2].trsf.z
+  endIf
+  for l_nI=1 to 8
+    if (pA[l_nI].trsf.z>l_nTop)
+      l_nTop=pA[l_nI].trsf.z
+    endIf
+  endFor
+  // guvenli yukseklik: 5 parcalik kulenin de ustu
+  nZSafe=l_nTop+5*nPartH+nClear
+
+  // jStart guvenli yukseklikte mi?
+  l_pTest=jointToPoint(tTool,world,jStart)
+  if (l_pTest.trsf.z<nZSafe-1)
+    putln("HATA: jStart cok alcak.")
+    put("En az z=")
+    putln(roundUp(nZSafe))
+    put("Su an z=")
+    putln(roundDown(l_pTest.trsf.z))
+    return
+  endIf
+
+  // kol butun yuva ve kulelere yetisiyor mu?
+  for l_nI=1 to 8
+    call reachable(pA[l_nI],x_bOk)
+    if (x_bOk==false)
+      put("HATA: erisilemiyor, yuva ")
+      putln(l_nI)
+      return
+    endIf
+  endFor
+  for l_nI=1 to 2
+    for l_nK=0 to 4
+      l_pTest=compose(pB[l_nI],world,{0,0,nPartH*l_nK,0,0,0})
+      call reachable(l_pTest,x_bOk)
+      if (x_bOk==false)
+        put("HATA: erisilemiyor, kule ")
+        putln(l_nI)
+        return
+      endIf
+    endFor
+  endFor
+end
+```
+
+</details>
+
+<details>
+<summary><code>reachable</code>: kol noktaya yetişiyor mu?</summary>
+
+```c
+begin
+  // Kol noktaya ve onun ustune yetisebilir mi? (ters kinematik)
+  l_pUp=x_pPos
+  l_pUp.trsf.z=nZSafe
+  x_bOk=pointToJoint(tTool,jStart,l_pUp,l_jRes)
+  if (x_bOk==true)
+    x_bOk=pointToJoint(tTool,l_jRes,x_pPos,l_jRes)
+  endIf
+end
+```
+
+</details>
+
+<details>
+<summary><code>readState</code>: başlangıç durumu: kamera mı, elle mi?</summary>
+
+```c
+begin
+  // Baslangic durumunu sorar: F1 = kamera, F2 = elle
+  x_bOk=false
+  cls()
+  putln("Baslangic durumu nereden gelsin?")
+  putln("")
+  putln("F1 = KAMERA (bilgisayardan)")
+  putln("F2 = ELLE gir")
+  putln("baska tus = iptal")
+  l_nKey=get()
+  if (l_nKey==271)
+    call readCamera(x_bOk)
+  elseIf (l_nKey==272)
+    call readManual(x_bOk)
+  endIf
+end
+```
+
+</details>
+
+<details>
+<summary><code>readCamera</code>: durumu MATLAB'dan alır (sioGet burada)</summary>
+
+```c
+begin
+  // Baslangic durumunu MATLAB'dan alir. Mesaj 12 bayt: P + 8 yuva + 2 kule + 13
+  x_bOk=false
+  cls()
+  putln("Bilgisayar bekleniyor...")
+  putln("Esc = iptal")
+  // eski tus basimini temizle
+  l_nKey=getKey()
+  l_nLen=0
+  // gecerli mesaj gelene kadar bekle, Esc = vazgec
+  while (x_bOk==false)
+    if (getKey()==255)
+      l_nRet=clearBuffer(siPC)
+      return
+    endIf
+    // soketten 1 bayt oku: l_nByte = gelen veri, l_nRet = okunan bayt sayisi
+    l_nRet=sioGet(siPC,l_nByte)
+    if (l_nRet==1)
+      if (l_nLen<12)
+        // bayti sakla
+        l_nRx[l_nLen]=l_nByte
+      endIf
+      l_nLen=l_nLen+1
+      // 13 = mesaj bitti, denetle (80 = P, 48 = '0', 53 = '5')
+      if (l_nByte==13)
+        l_bGood=(l_nLen==12)
+        if (l_bGood==true)
+          l_bGood=(l_nRx[0]==80)
+          for l_nI=1 to 8
+            if (l_nRx[l_nI]!=48 and l_nRx[l_nI]!=49)
+              l_bGood=false
+            endIf
+          endFor
+          for l_nI=9 to 10
+            if (l_nRx[l_nI]<48 or l_nRx[l_nI]>53)
+              l_bGood=false
+            endIf
+          endFor
+        endIf
+        if (l_bGood==true)
+          for l_nI=1 to 8
+            // ASCII kodunu sayiya cevir: '1' = 49, 49-48 = 1
+            nA[l_nI]=l_nRx[l_nI]-48
+          endFor
+          nB[1]=l_nRx[9]-48
+          nB[2]=l_nRx[10]-48
+          x_bOk=true
+        else
+          // hatali: ilk bayt E (69) olur
+          l_nRx[0]=69
+          l_nRx[11]=13
+          putln("Hatali mesaj, tekrar gonderin.")
+        endIf
+        // yaniti MATLAB'a yolla, baglantiyi kapat
+        l_nRet=sioSet(siPC,l_nRx)
+        delay(0.5)
+        l_nRet=clearBuffer(siPC)
+        l_nLen=0
+      endIf
+    else
+      delay(0.05)
+    endIf
+  endWhile
+end
+```
+
+</details>
+
+<details>
+<summary><code>readManual</code>: durumu kumandadan alır</summary>
+
+```c
+begin
+  // Baslangic durumunu kumandadan alir
+  x_bOk=false
+  // her yuva: F1 = dolu (1), F2 = bos (0)
+  for l_nI=1 to 8
+    cls()
+    put("YUVA ")
+    put(l_nI)
+    putln("  dolu mu?")
+    putln("")
+    putln("F1 = DOLU     F2 = BOS")
+    putln("Esc = iptal")
+    do
+      l_nKey=get()
+      if (l_nKey==255)
+        return
+      endIf
+    until (l_nKey==271 or l_nKey==272)
+    nA[l_nI]=272-l_nKey
+  endFor
+  // her kule: F1 = 0 parca ... F6 = 5 parca
+  for l_nI=1 to 2
+    cls()
+    put("KULE ")
+    put(l_nI)
+    putln("  kac parca?")
+    putln("")
+    putln("F1=0  F2=1  F3=2  F4=3  F5=4  F6=5")
+    putln("Esc = iptal")
+    do
+      l_nKey=get()
+      if (l_nKey==255)
+        return
+      endIf
+    until (l_nKey>=271 and l_nKey<=276)
+    nB[l_nI]=l_nKey-271
+  endFor
+  x_bOk=true
+end
+```
+
+</details>
+
+<details>
+<summary><code>checkEnd</code>: bitiş koşulları</summary>
+
+```c
+begin
+  // Bitis kosullari: B = 7 parca, bir kule = 5 parca ya da A = 6 parca
+  l_nSum=0
+  // paletteki parcalari say
+  for l_nI=1 to 8
+    l_nSum=l_nSum+nA[l_nI]
+  endFor
+  if (nB[1]+nB[2]>=7)
+    bFinish=true
+    sReason="Sektor B = 7 parca"
+  elseIf (nB[1]>=5)
+    bFinish=true
+    sReason="Kule 1 = 5 parca"
+  elseIf (nB[2]>=5)
+    bFinish=true
+    sReason="Kule 2 = 5 parca"
+  elseIf (l_nSum>=6)
+    bFinish=true
+    sReason="Sektor A = 6 parca"
+  elseIf (l_nSum+nB[1]+nB[2]==0)
+    bFinish=true
+    sReason="hic parca yok"
+  endIf
+end
+```
+
+</details>
+
+<details>
+<summary><code>selectMove</code>: rastgele işlem, yuva ve kule seçer</summary>
+
+```c
+begin
+  // Rastgele islem, yuva ve kule secer
+  // dolu yuvalari say
+  l_nFull=0
+  for l_nI=1 to 8
+    l_nFull=l_nFull+nA[l_nI]
+  endFor
+  // palet bossa islem 2, kuleler bossa islem 1, degilse rastgele
+  if (l_nFull==0)
+    nProcess=2
+  elseIf (nB[1]+nB[2]==0)
+    nProcess=1
+  else
+    call randInt(2,nProcess)
+  endIf
+
+  // islem 1: rastgele dolu yuva ve rastgele kule
+  if (nProcess==1)
+    call randInt(l_nFull,l_nK)
+    for l_nI=1 to 8
+      if (nA[l_nI]==1)
+        l_nK=l_nK-1
+        if (l_nK==0)
+          nSlot=l_nI
+        endIf
+      endIf
+    endFor
+    call randInt(2,nTower)
+  else
+    // islem 2: bos olmayan kule ve rastgele bos yuva
+    if (nB[1]==0)
+      nTower=2
+    elseIf (nB[2]==0)
+      nTower=1
+    else
+      call randInt(2,nTower)
+    endIf
+    call randInt(8-l_nFull,l_nK)
+    for l_nI=1 to 8
+      if (nA[l_nI]==0)
+        l_nK=l_nK-1
+        if (l_nK==0)
+          nSlot=l_nI
+        endIf
+      endIf
+    endFor
+  endIf
+end
+```
+
+</details>
+
+<details>
+<summary><code>randInt</code>: rastgele sayı üretir</summary>
+
+```c
+begin
+  // 1 ile x_nMax arasinda rastgele tam sayi (Wichmann-Hill yontemi)
+  // uc tohumu yenile (% = kalan)
+  nS1=(171*nS1)%30269
+  nS2=(172*nS2)%30307
+  nS3=(170*nS3)%30323
+  // 0-1 arasi sayi: toplamin ondalik kismi
+  l_nU=nS1/30269+nS2/30307+nS3/30323
+  l_nU=l_nU-roundDown(l_nU)
+  // 1 ... x_nMax araligina cevir
+  x_nOut=1+roundDown(l_nU*x_nMax)
+  if (x_nOut>x_nMax)
+    x_nOut=x_nMax
+  endIf
+end
+```
+
+</details>
+
+<details>
+<summary><code>pickNplace</code>: işlem 1: palet → kule</summary>
+
+```c
+begin
+  // Islem 1: paletten al, kulenin ustune koy
+  // hedef: kuledeki parca sayisi x parca boyu kadar yukari
+  l_pTo=compose(pB[x_nTower],world,{0,0,nPartH*nB[x_nTower],0,0,0})
+  call transfer(pA[x_nSlot],l_pTo)
+  // durumu guncelle: yuva bosaldi, kule bir artti
+  nA[x_nSlot]=0
+  nB[x_nTower]=nB[x_nTower]+1
+end
+```
+
+</details>
+
+<details>
+<summary><code>pickNback</code>: işlem 2: kule → palet</summary>
+
+```c
+begin
+  // Islem 2: kulenin ustunden al, bos yuvaya koy
+  // kulenin en ustteki parcasi
+  l_pFrom=compose(pB[x_nTower],world,{0,0,nPartH*(nB[x_nTower]-1),0,0,0})
+  call transfer(l_pFrom,pA[x_nSlot])
+  // durumu guncelle: kule bir azaldi, yuva doldu
+  nB[x_nTower]=nB[x_nTower]-1
+  nA[x_nSlot]=1
+end
+```
+
+</details>
+
+<details>
+<summary><code>transfer</code>: parçayı alır ve bırakır</summary>
+
+```c
+begin
+  // Bir parcayi alir ve birakir. Yana hareketler hep guvenli yukseklikte yapilir
+  // parcanin ustu (guvenli yukseklik) ve 30 mm ustu
+  l_pUp=x_pFrom
+  l_pUp.trsf.z=nZSafe
+  l_pNear=compose(x_pFrom,world,{0,0,30,0,0,0})
+  // ilk harekette jStart'tan gelinir
+  if (nCount==0)
+    movej(l_pUp,tTool,mNomSpeed)
+  else
+    movel(l_pUp,tTool,mNomSpeed)
+  endIf
+  movel(l_pNear,tTool,mNomSpeed)
+  // yavasca in, tut
+  movel(x_pFrom,tTool,mSlow)
+  close(tTool)
+  // yukari kaldir
+  movel(l_pNear,tTool,mSlow)
+  movel(l_pUp,tTool,mNomSpeed)
+
+  // ayni islem birakma yeri icin
+  l_pUp=x_pTo
+  l_pUp.trsf.z=nZSafe
+  l_pNear=compose(x_pTo,world,{0,0,30,0,0,0})
+  movel(l_pUp,tTool,mNomSpeed)
+  movel(l_pNear,tTool,mNomSpeed)
+  // 1 mm yukaridan birak, parca ezilmesin
+  movel(compose(x_pTo,world,{0,0,1,0,0,0}),tTool,mSlow)
+  open(tTool)
+  // yukari cik
+  movel(l_pNear,tTool,mSlow)
+  movel(l_pUp,tTool,mNomSpeed)
+  // hareket bitene kadar bekle
+  waitEndMove()
+end
+```
+
+</details>
+
+<details>
+<summary><code>keyListener</code>: F8 / Esc ile durdurma</summary>
+
+```c
+begin
+  // Paralel gorev: F8 (278) ya da Esc (255) basilirsa durma istegi verir
+  l_nKey=getKey()
+  while (bStopReq==false)
+    l_nKey=getKey()
+    if (l_nKey==278 or l_nKey==255)
+      // robot elindeki islemi bitirip durur
+      bStopReq=true
+      gotoxy(0,12)
+      put("STOP ALINDI: bu islem bitince duracak")
+    endIf
+    delay(0.05)
+  endWhile
+end
+```
+
+</details>
+
+<details>
+<summary><code>showState</code>: durumu ekrana yazar</summary>
+
+```c
+begin
+  // Paleti, kuleleri ve yapilan islemi ekrana yazar
+  cls()
+  put("Biten islem: ")
+  putln(nCount)
+  put("Palet  ")
+  for l_nI=8 to 5 step -1
+    put(l_nI)
+    if (nA[l_nI]==1)
+      put("[X] ")
+    else
+      put("[ ] ")
+    endIf
+  endFor
+  putln("")
+  put("       ")
+  for l_nI=1 to 4
+    put(l_nI)
+    if (nA[l_nI]==1)
+      put("[X] ")
+    else
+      put("[ ] ")
+    endIf
+  endFor
+  putln("")
+  put("Kule 1: ")
+  put(nB[1])
+  put("    Kule 2: ")
+  putln(nB[2])
+  if (nProcess==1)
+    put("ISLEM 1: yuva ")
+    put(nSlot)
+    put(" -> kule ")
+    putln(nTower)
+  elseIf (nProcess==2)
+    put("ISLEM 2: kule ")
+    put(nTower)
+    put(" -> yuva ")
+    putln(nSlot)
+  endIf
+  if (nProcess!=0)
+    putln("F8 veya Esc = islem bitince DUR")
+  endIf
+end
+```
+
+</details>
+
+<details>
+<summary><code>stop</code>: Stop tuşu</summary>
+
+```c
+begin
+  // Stop tusunda calisir: bekleyen hareketleri iptal eder
+  resetMotion()
+end
+```
+
+</details>
+
+<details>
+<summary><code>durumBul.m</code>: MATLAB, fotoğraftan dolu yuvaları ve kuleleri bulur</summary>
+
+```matlab
+function [A, B, bilgi] = durumBul(k, paletImg, kuleImg, esik)
+%DURUMBUL  Boş referans fotoğrafla karşılaştırıp dolu yerleri bulur.
+%   A : 1x8 (0/1) yuvalar,  B : 1x2 kule yükseklikleri
+%   Parçanın rengi önemli değildir; boş zeminden farklı olması yeter.
+    c = yuvaMerkezleri(k.paletPts);
+    d = min([norm(c(2,:)-c(1,:)), norm(c(8,:)-c(1,:)), norm(c(4,:)-c(3,:)), norm(c(5,:)-c(4,:))]);
+    F = fark(k.paletRef, paletImg);
+    puanA = zeros(1, 8);
+    for i = 1:8
+        puanA(i) = ortalama(F, c(i,:), 0.2*d);
+    end
+    A = double(puanA > esik);
+
+    F = fark(k.kuleRef, kuleImg);
+    puanB = zeros(2, 5);  B = [0 0];
+    for t = 1:2
+        for n = 1:5
+            puanB(t,n) = ortalama(F, k.kuleTaban(t,:) + (n-0.5)*k.kuleAdim(t,:), 0.25*norm(k.kuleAdim(t,:)));
+        end
+        bos = find(puanB(t,:) <= esik, 1);          % alttan yukarı ilk boş kat
+        if isempty(bos), B(t) = 5; else, B(t) = bos - 1; end
+    end
+    bilgi = struct('merkez', c, 'yaricap', 0.2*d, 'puanA', puanA, 'puanB', puanB);
+end
+
+function F = fark(ref, img)
+    if ~isequal(size(ref), size(img))
+        error('Fotoğraf boyutu kalibrasyondakinden farklı: aynı kamerayı kullanın.');
+    end
+    ref = double(ref);  img = double(img);
+    for r = 1:3                                     % ortam ışığı değişimini dengele
+        oran = (img(:,:,r) + 10) ./ (ref(:,:,r) + 10);
+        img(:,:,r) = img(:,:,r) / median(oran(:));
+    end
+    F = max(abs(img - ref), [], 3);
+end
+
+function m = ortalama(F, p, r)
+    [h, w] = size(F);
+    [x, y] = meshgrid(max(1,floor(p(1)-r)):min(w,ceil(p(1)+r)), max(1,floor(p(2)-r)):min(h,ceil(p(2)+r)));
+    ic = (x-p(1)).^2 + (y-p(2)).^2 <= r^2;
+    if ~any(ic(:)), m = 0; return, end              % görüntünün dışında
+    m = median(F(sub2ind([h w], y(ic), x(ic))));
+end
+```
+
+</details>
+
+<details>
+<summary><code>robotaGonder.m</code>: MATLAB, durumu robota yollar</summary>
+
+```matlab
+function robotaGonder(ip, port, A, B)
+%ROBOTAGONDER  Başlangıç durumunu robota yollar: 'P' + 8 yuva + 2 kule + CR
+%   Robot aynı 12 baytı geri yollarsa kabul edilmiştir.
+    if numel(A) ~= 8 || any(A ~= 0 & A ~= 1) || numel(B) ~= 2 || any(B < 0 | B > 5 | B ~= round(B))
+        error('Durum geçersiz: A sekiz tane 0/1, B iki tane 0-5 olmalı.');
+    end
+    mesaj = uint8(['P' char('0' + [A(:)' B(:)']) 13]);
+    try
+        c = tcpclient(ip, port, "Timeout", 10, "ConnectTimeout", 10);
+    catch
+        error(['Robota bağlanılamadı (%s:%d). Robotta program "Bilgisayar bekleniyor" yazmalı, ' ...
+               'kablo takılı ve IP doğru olmalı.'], ip, port);
+    end
+    write(c, mesaj);
+    yanit = read(c, 12, "uint8");
+    if ~isequal(uint8(yanit(:)'), mesaj)
+        error('Robot mesajı kabul etmedi. Yeniden deneyin.');
+    end
+end
+```
+
+</details>
+
+### Proje 3: harf tanıma ve çizim
+
+Akış: MATLAB harfi tanır → robota yollar → robot F1 onayı bekler → çizer.
+A ile B kapalı boşluk sayısından ayırt edilir: A'da 1, B'de 2.
+
+<details>
+<summary><code>start</code>: ana program</summary>
+
+```c
+begin
+  // Ana program: menuyu gosterir, harfi alir, noktalari denetler, cizdirir
+  // kumanda ekranini ac
   userPage()
   cls()
   title("HARF CIZIMI")
-
-  // --- 2) HIZ AYARLARI (mdesc = hareket tanimi) ---
-  // accel, vel, decel: hizlanma, hiz, yavaslama (robotun anma degerinin yuzdesi)
+  // cizim hizi: % hizlanma, hiz, yavaslama, tvel = mm/s
   mDraw.accel=15
   mDraw.vel=15
   mDraw.decel=15
-  // tvel: kalem ucunun en yuksek hizi (mm/s), rvel: en yuksek donme hizi (derece/s)
   mDraw.tvel=30
   mDraw.rvel=30
-  // blend=off: koseleri yuvarlatma, her noktaya tam git
+  // koseleri yuvarlatma
   mDraw.blend=off
-  // mTravel: kalem havadayken kullanilan hiz. mDraw ile ayni, yalnizca daha hizli
+  // kalem havadayken kullanilan hiz
   mTravel=mDraw
   mTravel.tvel=100
-
-  // --- 3) BASLANGIC DEGERLERI ---
-  // nH: kalemin ogretilen noktadan yuksekligi (mm). 20 = havada deneme
+  // kalemin kagittan yuksekligi: 20 = havada deneme, 0 = gercek cizim
   nH=20
-  // sMsg: menude gosterilecek mesaj (hata ya da "bitti")
   sMsg=""
-  // l_nKey: basilan tusun kodu. F1=271, F2=272, F3=273, F5=275, F8=278
   l_nKey=0
-
-  // --- 4) ANA DONGU: F8'e basilana kadar menu tekrar gelir ---
+  // F8'e basilana kadar menuyu goster
   while (l_nKey!=278)
     cls()
     if (nH>10)
@@ -137,31 +787,27 @@ begin
     putln("")
     putln(sMsg)
     sMsg=""
-    // get(): bir tusa basilmasini bekler ve tusun kodunu verir
+    // tus bekle (F1=271, F2=272, F3=273, F5=275, F8=278)
     l_nKey=get()
-
-    // --- 5) HARFI AL. l_nLetter: 65 = A, 66 = B (ASCII kodu), 0 = harf yok ---
+    // harf: 65 = A, 66 = B, 0 = yok
     l_nLetter=0
     if (l_nKey==271)
-      // F1: harf MATLAB'dan gelir, sioGet bu programin icindedir
+      // harfi MATLAB'dan al
       call readLetter(l_nLetter)
     elseIf (l_nKey==272)
       l_nLetter=65
     elseIf (l_nKey==273)
       l_nLetter=66
     elseIf (l_nKey==275)
-      // F5: havada deneme (20 mm yukari) ile gercek cizim (0 mm) arasinda gecis
-      // nPress: kalem yazmazsa kac mm daha bastirilacagi, normalde 0
+      // F5: havada / gercek cizim degistir
       if (nH>10)
         nH=-nPress
       else
         nH=20
       endIf
     endIf
-
-    // --- 6) O HARFIN NOKTALARINI LISTEYE KOY (denetim dongusu icin) ---
-    // l_nLast: listenin son sira numarasi. A'da 5 nokta (0-4), B'de 6 nokta (0-5)
     l_nLast=0
+    // harfin noktalarini listeye koy
     if (l_nLetter==65)
       l_pT[0]=pA1
       l_pT[1]=pA2
@@ -178,47 +824,39 @@ begin
       l_pT[5]=pB6
       l_nLast=5
     endIf
-
-    // --- 7) GUVENLIK DENETIMI: hata varsa kol hic hareket etmez ---
     if (l_nLast>0)
+      // denetim: hata varsa kol hareket etmez
       if (nPress<0 or nPress>2)
         sMsg="HATA: nPress 0 ile 2 arasi olmali"
       endIf
-      // jointToPoint: eklem acilarindan kalem ucunun x,y,z konumunu hesaplar
+      // jStart kagittan yeterince yukarida mi?
       l_pUp=jointToPoint(tPen,world,jStart)
-      // l_nDz: jStart kagittan kac mm yukarida
       l_nDz=l_pUp.trsf.z-l_pT[0].trsf.z
       if (l_nDz<60 or l_nDz>700)
         sMsg="HATA: jStart kagittan 10-60 cm yukarida olmali"
       endIf
-      // harfin butun noktalarini tek tek denetle
+      // her nokta: ayni yukseklikte mi, kalem dik mi, kol yetisiyor mu?
       for l_nI=0 to l_nLast
-        // appro: noktanin 40 mm ustundeki yer
         l_pUp=appro(l_pT[l_nI],{0,0,-40,0,0,0})
-        // a) yuksekligi 1. noktadan 10 mm'den fazla farkli mi? (abs = mutlak deger)
         if (abs(l_pT[l_nI].trsf.z-l_pT[0].trsf.z)>10)
           sMsg="HATA: yuksekligi farkli, nokta "+toString("",l_nI+1)
-        // b) kalem asagi bakiyor mu? Bakiyorsa 40 mm geri cekilince z yaklasik 40 artar
         elseIf (l_pUp.trsf.z<l_pT[l_nI].trsf.z+35)
           sMsg="HATA: kalem dik degil, nokta "+toString("",l_nI+1)
-        // c) kol oraya yetisir mi? pointToJoint: eklem acilarini bulamazsa false verir
         elseIf (pointToJoint(tPen,jStart,l_pUp,l_jRes)==false)
           sMsg="HATA: erisilemiyor, nokta "+toString("",l_nI+1)
         elseIf (pointToJoint(tPen,l_jRes,l_pT[l_nI],l_jRes)==false)
           sMsg="HATA: erisilemiyor, nokta "+toString("",l_nI+1)
         endIf
-        // d) iki nokta 5 mm'den yakinsa biri ogretilmemis demektir (distance = uzaklik)
+        // iki nokta ayni yerdeyse biri ogretilmemistir
         for l_nK=0 to l_nI-1
           if (distance(l_pT[l_nI],l_pT[l_nK])<5)
             sMsg="HATA: ogretilmemis ya da ayni, nokta "+toString("",l_nI+1)
           endIf
         endFor
       endFor
-
-      // --- 8) HATA YOKSA ONAY AL VE CIZ ---
+      // hata yoksa onay iste
       if (sMsg=="")
         cls()
-        // chr: ASCII kodunu harfe cevirir, chr(65) = "A"
         putln("HARF: "+chr(l_nLetter))
         if (nH>10)
           putln("Havada deneme: kalem kagida degmez")
@@ -228,12 +866,12 @@ begin
         putln("")
         putln("Cevre bos, kol yuksekte mi?")
         putln("F1 = CIZ      baska tus = vazgec")
-        // kumandadan F1 gelmeden robot hareket etmez
+        // F1 gelmeden robot hareket etmez
         l_nKey=get()
         if (l_nKey==271)
           putln("Ciziliyor...")
-          // call: baska bir programi calistirir, bitince buraya doner
           if (l_nLetter==65)
+            // harfi ciz
             call A_drawing()
             sMsg="A bitti."
           else
@@ -241,7 +879,6 @@ begin
             sMsg="B bitti."
           endIf
         else
-          // F8 ile vazgecilirse program kapanmasin, menuye donsun
           l_nKey=0
           sMsg="Vazgecildi."
         endIf
@@ -253,165 +890,148 @@ begin
 end
 ```
 
-#### 2. `readLetter`: harfi MATLAB'dan alır
+</details>
+
+<details>
+<summary><code>readLetter</code>: harfi MATLAB'dan alır (sioGet burada)</summary>
 
 ```c
 begin
-  // ===== HARFI BILGISAYARDAN (MATLAB) ALIR =====
-  // MATLAB 2 bayt yollar: harf + 13.   65 = 'A', 66 = 'B', 13 = CR (mesaj bitti)
-  // Robot kabul ederse ayni 2 bayti, etmezse '?' + 13 geri yollar.
-  // siPC: sio turunde degisken, kabinetteki MECE401 soketine baglidir (port 5000)
-
-  // x_nLetter: bulunan harf, start programina geri verilir. 0 = henuz harf yok
+  // Harfi MATLAB'dan alir. Gelen mesaj: harf + 13 (65 = A, 66 = B)
   x_nLetter=0
   sMsg=""
   cls()
   putln("Bilgisayardan harf bekleniyor...")
   putln("Esc = geri don")
-  // getKey(): basili tusu okur ama beklemez. Burada onceden kalan tusu temizler
+  // eski tus basimini temizle
   l_nKey=getKey()
-  // l_nLast: bir onceki gelen bayt,  l_nLen: su ana kadar kac bayt geldi
   l_nLast=0
   l_nLen=0
-
-  // gecerli bir harf gelene kadar bekle
+  // gecerli harf gelene kadar bekle
   while (x_nLetter==0)
-    // 255 = Esc: beklemeyi birak, baglantiyi kapat, menuye don
+    // Esc: vazgec
     if (getKey()==255)
       l_nRet=clearBuffer(siPC)
       return
     endIf
-
-    // sioGet: siPC soketinden 1 bayt okur.
-    //   l_nByte = GELEN VERI (harfin ASCII kodu ya da 13)
-    //   l_nRet  = kac bayt okundu: 1 = veri geldi, -1 = sure doldu ya da baglanti yok
+    // soketten 1 bayt oku: l_nByte = gelen veri, l_nRet = okunan bayt sayisi
     l_nRet=sioGet(siPC,l_nByte)
     if (l_nRet==1)
       l_nLen=l_nLen+1
-      // 13 geldiyse mesaj bitti, simdi harfe bak
+      // 13 = mesaj bitti
       if (l_nByte==13)
-        // l_nTx: geri yollanacak yanit. Once "kabul etmedim" hazirlanir: 63 = '?'
+        // yanit: once '?' (63), harf dogruysa harfin kendisi
         l_nTx[0]=63
         l_nTx[1]=13
-        // mesaj tam 2 bayt mi ve 13'ten onceki bayt A ya da B mi?
+        // mesaj 2 bayt mi, harf A ya da B mi?
         if (l_nLen==2 and (l_nLast==65 or l_nLast==66))
           x_nLetter=l_nLast
           l_nTx[0]=l_nLast
         else
           putln("Gecersiz mesaj, tekrar gonderin.")
         endIf
-        // sioSet: yaniti MATLAB'a yollar. MATLAB ayni harfi gorunce "kabul edildi" der
+        // yaniti MATLAB'a yolla
         l_nRet=sioSet(siPC,l_nTx)
-        // MATLAB'in yaniti okumasi icin yarim saniye bekle
         delay(0.5)
-        // clearBuffer: kalan veriyi siler ve baglantiyi kapatir
+        // baglantiyi kapat
         l_nRet=clearBuffer(siPC)
         l_nLen=0
       endIf
-      // bu bayti sakla: 13 gelince harf burada duruyor olacak
+      // bu bayti sakla, 13 gelince harf budur
       l_nLast=l_nByte
     else
-      // veri yoksa islemciyi yormadan yeniden dene
       delay(0.05)
     endIf
   endWhile
 end
 ```
 
-#### 3. `A_drawing`: A harfini çizer
+</details>
+
+<details>
+<summary><code>A_drawing</code>: A'yı çizer</summary>
 
 ```c
 begin
-  // ===== A HARFINI CIZER:  1 -> 2 -> 3, kalem kalkar, 4 -> 5 =====
-  // movej: eklem hareketi (yol duz olmayabilir), kalem havadayken kullanilir
-  // movel: duz cizgi hareketi, harfin cizgileri bununla cizilir
-  // Parantez ici: (gidilecek yer, takim = kalem ucu, hiz ayari)
-  // appro(nokta,{x,y,z,rx,ry,rz}): noktanin kaydirilmis hali. Kalemin z ekseni
-  //   kagida baktigi icin EKSI z = YUKARI demektir.
-  // nH = 20 havada deneme, nH = 0 gercek cizim. "-nH-20" = 20 mm daha yukari
-
-  // guvenli baslangic durusuna git
+  // A harfini cizer: 1 -> 2 -> 3, kalem kalkar, 4 -> 5
+  // movej = eklem hareketi, movel = duz cizgi, appro = noktanin ustu (eksi z = yukari)
+  // baslangic durusu
   movej(jStart,tPen,mTravel)
-  // 1. noktanin ustune gel (kalem havada)
+  // 1'in ustune gel
   movej(appro(pA1,{0,0,-nH-20,0,0,0}),tPen,mTravel)
-  // 1. noktaya in (kalem kagida deger)
+  // kagida in
   movel(appro(pA1,{0,0,-nH,0,0,0}),tPen,mDraw)
-  // 1 -> 2: sol bacak
+  // sol bacak
   movel(appro(pA2,{0,0,-nH,0,0,0}),tPen,mDraw)
-  // 2 -> 3: sag bacak
+  // sag bacak
   movel(appro(pA3,{0,0,-nH,0,0,0}),tPen,mDraw)
-  // kalemi 20 mm kaldir
+  // kalemi kaldir, 4'e gec
   movel(appro(pA3,{0,0,-nH-20,0,0,0}),tPen,mTravel)
-  // havadan 4. noktanin ustune gec
   movel(appro(pA4,{0,0,-nH-20,0,0,0}),tPen,mTravel)
-  // 4. noktaya in
+  // kagida in
   movel(appro(pA4,{0,0,-nH,0,0,0}),tPen,mDraw)
-  // 4 -> 5: ortadaki yatay cizgi
+  // orta cizgi
   movel(appro(pA5,{0,0,-nH,0,0,0}),tPen,mDraw)
-  // kalemi kaldir
+  // kalemi kaldir, basa don
   movel(appro(pA5,{0,0,-nH-20,0,0,0}),tPen,mTravel)
-  // baslangic durusuna don
   movej(jStart,tPen,mTravel)
-  // hareketler siraya konur. waitEndMove: hepsi bitene kadar programi bekletir
+  // hareket bitene kadar bekle
   waitEndMove()
 end
 ```
 
-#### 4. `B_drawing`: B harfini çizer
+</details>
+
+<details>
+<summary><code>B_drawing</code>: B'yi çizer</summary>
 
 ```c
 begin
-  // ===== B HARFINI KALEM KALKMADAN CIZER:  5 -> 1 -> 3 -> 4 -> 5 -> 2 -> 6 -> 4 =====
-  // Noktalar: 1 sol ust, 2 sol alt, 3 sag ust, 4 sag orta, 5 sol orta, 6 sag alt
-  // Neden 5'ten baslar? 4 ve 5'te ucer cizgi birlesir. Tek seferde cizmek icin
-  //   bu iki noktanin birinde baslayip digerinde bitirmek gerekir.
-  // movej, movel, appro ve nH'nin anlami A_drawing programindakiyle aynidir.
-
-  // guvenli baslangic durusuna git
+  // B harfini tek cizgide cizer: 5 -> 1 -> 3 -> 4 -> 5 -> 2 -> 6 -> 4
+  // baslangic durusu
   movej(jStart,tPen,mTravel)
-  // 5. noktanin ustune gel (kalem havada)
+  // 5'in ustune gel
   movej(appro(pB5,{0,0,-nH-20,0,0,0}),tPen,mTravel)
-  // 5. noktaya in (kalem kagida deger)
+  // kagida in
   movel(appro(pB5,{0,0,-nH,0,0,0}),tPen,mDraw)
-  // 5 -> 1: sol kenarin ust yarisi
+  // sol ust kenar
   movel(appro(pB1,{0,0,-nH,0,0,0}),tPen,mDraw)
-  // 1 -> 3: ust cizgi
+  // ust cizgi
   movel(appro(pB3,{0,0,-nH,0,0,0}),tPen,mDraw)
-  // 3 -> 4: sag kenarin ust yarisi
+  // sag ust kenar
   movel(appro(pB4,{0,0,-nH,0,0,0}),tPen,mDraw)
-  // 4 -> 5: orta cizgi
+  // orta cizgi
   movel(appro(pB5,{0,0,-nH,0,0,0}),tPen,mDraw)
-  // 5 -> 2: sol kenarin alt yarisi
+  // sol alt kenar
   movel(appro(pB2,{0,0,-nH,0,0,0}),tPen,mDraw)
-  // 2 -> 6: alt cizgi
+  // alt cizgi
   movel(appro(pB6,{0,0,-nH,0,0,0}),tPen,mDraw)
-  // 6 -> 4: sag kenarin alt yarisi
+  // sag alt kenar
   movel(appro(pB4,{0,0,-nH,0,0,0}),tPen,mDraw)
-  // kalemi 20 mm kaldir
+  // kalemi kaldir, basa don
   movel(appro(pB4,{0,0,-nH-20,0,0,0}),tPen,mTravel)
-  // baslangic durusuna don
   movej(jStart,tPen,mTravel)
-  // butun hareketler bitene kadar bekle
+  // hareket bitene kadar bekle
   waitEndMove()
 end
 ```
 
-#### 5. `stop`
+</details>
+
+<details>
+<summary><code>stop</code>: Stop tuşu</summary>
 
 ```c
 begin
-  // ===== KUMANDADA STOP TUSUNA BASILINCA SISTEM BU PROGRAMI CAGIRIR =====
-  // resetMotion: siradaki butun hareketleri iptal eder. Yoksa program yeniden
-  // baslayinca kol eski hareketlere devam edebilirdi.
+  // Stop tusunda calisir: bekleyen hareketleri iptal eder
   resetMotion()
 end
 ```
 
-### MATLAB kodları
+</details>
 
-`HarfRobot.m` pencereyi açar, kameradan fotoğrafı çeker ve aşağıdaki iki fonksiyonu çağırır. Uzun olduğu için buraya konmadı, açıklamaları [dosyanın içindedir](Proje%203/pc/HarfRobot.m).
-
-#### 6. `recognizeLetter.m`: harfi tanır
+<details>
+<summary><code>recognizeLetter.m</code>: MATLAB, harfi tanır</summary>
 
 ```matlab
 function [letter,mask,holes,n] = recognizeLetter(roi)
@@ -470,7 +1090,10 @@ function [letter,mask,holes,n] = recognizeLetter(roi)
 end
 ```
 
-#### 7. `robotaHarf.m`: harfi robota yollar
+</details>
+
+<details>
+<summary><code>robotaHarf.m</code>: MATLAB, harfi robota yollar</summary>
 
 ```matlab
 function received = robotaHarf(ip, port, letter)
@@ -503,6 +1126,8 @@ function received = robotaHarf(ip, port, letter)
     received = char(rx(1));
 end
 ```
+
+</details>
 
 ---
 

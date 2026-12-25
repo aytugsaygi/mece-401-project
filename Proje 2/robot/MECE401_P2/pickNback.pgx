@@ -9,9 +9,11 @@
       <Local name="l_pFrom" type="pointRx" xsi:type="array" size="1" />
     </Locals>
     <Code><![CDATA[begin
-  // PROCESS 2: top of a tower -> empty palette slot (tower gets lower)
+  // Islem 2: kulenin ustunden al, bos yuvaya koy
+  // kulenin en ustteki parcasi
   l_pFrom=compose(pB[x_nTower],world,{0,0,nPartH*(nB[x_nTower]-1),0,0,0})
   call transfer(l_pFrom,pA[x_nSlot])
+  // durumu guncelle: kule bir azaldi, yuva doldu
   nB[x_nTower]=nB[x_nTower]-1
   nA[x_nSlot]=1
 end]]></Code>

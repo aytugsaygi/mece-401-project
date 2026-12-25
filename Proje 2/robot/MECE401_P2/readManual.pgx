@@ -9,7 +9,9 @@
       <Local name="l_nKey" type="num" xsi:type="array" size="1" />
     </Locals>
     <Code><![CDATA[begin
+  // Baslangic durumunu kumandadan alir
   x_bOk=false
+  // her yuva: F1 = dolu (1), F2 = bos (0)
   for l_nI=1 to 8
     cls()
     put("YUVA ")
@@ -26,6 +28,7 @@
     until (l_nKey==271 or l_nKey==272)
     nA[l_nI]=272-l_nKey
   endFor
+  // her kule: F1 = 0 parca ... F6 = 5 parca
   for l_nI=1 to 2
     cls()
     put("KULE ")

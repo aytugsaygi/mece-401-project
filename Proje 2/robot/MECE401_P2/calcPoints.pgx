@@ -14,8 +14,8 @@
       <Local name="l_pTest" type="pointRx" xsi:type="array" size="1" />
     </Locals>
     <Code><![CDATA[begin
-  // Turns the 5 taught points into 8 slots, 2 towers and a safe height.
-  // Nothing moves here. x_bOk=false: the reason is on the screen.
+  // 5 ogretilen noktadan 8 yuva, 2 kule ve guvenli yuksekligi hesaplar
+  // denetim: hata varsa kol hareket etmez
   x_bOk=false
   if (nPartH<=0)
     putln("HATA: nPartH (parca boyu, mm) girin.")
@@ -29,24 +29,25 @@
     putln("HATA: pTower1/pTower2 ogretilmemis")
     return
   endIf
-  // palette frame: origin slot 1, X towards slot 4, Y towards slot 8
+  // palet koordinat sistemi: merkez yuva 1, X yuva 4'e, Y yuva 8'e
   l_nErr=setFrame(pSlot1,pSlot4,pSlot8,fPallet)
   if (l_nErr!=0)
     putln("HATA: palet noktalari ayni hizada")
     return
   endIf
+  // yuvalar arasi mesafe
   l_nDx=distance(pSlot1,pSlot4)/3
   l_nDy=distance(pSlot1,pSlot8)
-  //   8 7 6 5
-  //   1 2 3 4
+  // dizilis: ust sira 8 7 6 5, alt sira 1 2 3 4
   for l_nI=1 to 4
     pA[l_nI]=compose(pSlot1,fPallet,{l_nDx*(l_nI-1),0,0,0,0,0})
     pA[9-l_nI]=compose(pSlot1,fPallet,{l_nDx*(l_nI-1),l_nDy,0,0,0,0})
   endFor
+  // kule yerleri
   pB[1]=pTower1
   pB[2]=pTower2
 
-  // all sideways travel happens above the tallest possible tower
+  // en yuksek noktayi bul
   l_nTop=pB[1].trsf.z
   if (pB[2].trsf.z>l_nTop)
     l_nTop=pB[2].trsf.z
@@ -56,9 +57,10 @@
       l_nTop=pA[l_nI].trsf.z
     endIf
   endFor
+  // guvenli yukseklik: 5 parcalik kulenin de ustu
   nZSafe=l_nTop+5*nPartH+nClear
 
-  // the start position must be above that height
+  // jStart guvenli yukseklikte mi?
   l_pTest=jointToPoint(tTool,world,jStart)
   if (l_pTest.trsf.z<nZSafe-1)
     putln("HATA: jStart cok alcak.")
@@ -69,7 +71,7 @@
     return
   endIf
 
-  // can the arm reach every position? (checked before anything moves)
+  // kol butun yuva ve kulelere yetisiyor mu?
   for l_nI=1 to 8
     call reachable(pA[l_nI],x_bOk)
     if (x_bOk==false)

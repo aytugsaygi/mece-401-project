@@ -14,26 +14,29 @@
       <Local name="l_bGood" type="bool" xsi:type="array" size="1" />
     </Locals>
     <Code><![CDATA[begin
-  // Message from the PC, 12 bytes:  P s1..s8 t1 t2 CR
-  //   s = '0' empty / '1' full slot,  t = '0'..'5' particles in the tower
-  // Answer: the same 12 bytes (accepted) or first byte 'E' (rejected)
+  // Baslangic durumunu MATLAB'dan alir. Mesaj 12 bayt: P + 8 yuva + 2 kule + 13
   x_bOk=false
   cls()
   putln("Bilgisayar bekleniyor...")
   putln("Esc = iptal")
+  // eski tus basimini temizle
   l_nKey=getKey()
   l_nLen=0
+  // gecerli mesaj gelene kadar bekle, Esc = vazgec
   while (x_bOk==false)
     if (getKey()==255)
       l_nRet=clearBuffer(siPC)
       return
     endIf
+    // soketten 1 bayt oku: l_nByte = gelen veri, l_nRet = okunan bayt sayisi
     l_nRet=sioGet(siPC,l_nByte)
     if (l_nRet==1)
       if (l_nLen<12)
+        // bayti sakla
         l_nRx[l_nLen]=l_nByte
       endIf
       l_nLen=l_nLen+1
+      // 13 = mesaj bitti, denetle (80 = P, 48 = '0', 53 = '5')
       if (l_nByte==13)
         l_bGood=(l_nLen==12)
         if (l_bGood==true)
@@ -51,16 +54,19 @@
         endIf
         if (l_bGood==true)
           for l_nI=1 to 8
+            // ASCII kodunu sayiya cevir: '1' = 49, 49-48 = 1
             nA[l_nI]=l_nRx[l_nI]-48
           endFor
           nB[1]=l_nRx[9]-48
           nB[2]=l_nRx[10]-48
           x_bOk=true
         else
+          // hatali: ilk bayt E (69) olur
           l_nRx[0]=69
           l_nRx[11]=13
           putln("Hatali mesaj, tekrar gonderin.")
         endIf
+        // yaniti MATLAB'a yolla, baglantiyi kapat
         l_nRet=sioSet(siPC,l_nRx)
         delay(0.5)
         l_nRet=clearBuffer(siPC)

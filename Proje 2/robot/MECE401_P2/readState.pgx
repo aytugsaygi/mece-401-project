@@ -8,7 +8,7 @@
       <Local name="l_nKey" type="num" xsi:type="array" size="1" />
     </Locals>
     <Code><![CDATA[begin
-  // initial state of A and B: from the camera PC or typed by the operator
+  // Baslangic durumunu sorar: F1 = kamera, F2 = elle
   x_bOk=false
   cls()
   putln("Baslangic durumu nereden gelsin?")

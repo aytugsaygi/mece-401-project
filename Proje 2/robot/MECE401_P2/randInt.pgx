@@ -9,12 +9,15 @@
       <Local name="l_nU" type="num" xsi:type="array" size="1" />
     </Locals>
     <Code><![CDATA[begin
-  // x_nOut = random integer 1, 2, ..., x_nMax   (Wichmann-Hill generator)
+  // 1 ile x_nMax arasinda rastgele tam sayi (Wichmann-Hill yontemi)
+  // uc tohumu yenile (% = kalan)
   nS1=(171*nS1)%30269
   nS2=(172*nS2)%30307
   nS3=(170*nS3)%30323
+  // 0-1 arasi sayi: toplamin ondalik kismi
   l_nU=nS1/30269+nS2/30307+nS3/30323
   l_nU=l_nU-roundDown(l_nU)
+  // 1 ... x_nMax araligina cevir
   x_nOut=1+roundDown(l_nU*x_nMax)
   if (x_nOut>x_nMax)
     x_nOut=x_nMax

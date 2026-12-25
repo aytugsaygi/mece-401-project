@@ -6,8 +6,9 @@
       <Local name="l_nSum" type="num" xsi:type="array" size="1" />
     </Locals>
     <Code><![CDATA[begin
-  // the three end conditions of the project
+  // Bitis kosullari: B = 7 parca, bir kule = 5 parca ya da A = 6 parca
   l_nSum=0
+  // paletteki parcalari say
   for l_nI=1 to 8
     l_nSum=l_nSum+nA[l_nI]
   endFor

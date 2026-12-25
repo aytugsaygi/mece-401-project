@@ -13,38 +13,27 @@
       <Local name="l_jRes" type="jointRx" xsi:type="array" size="1" />
     </Locals>
     <Code><![CDATA[begin
-  // ===== PROJE 3 ANA PROGRAM: Run'a basinca burasi calisir =====
-  // Gorevi: menuyu gosterir, harfi alir, noktalari denetler, cizim programini cagirir.
-
-  // --- 1) EKRAN ---
-  // userPage: kumandada kullanici ekranini acar, cls: ekrani siler, title: baslik yazar
+  // Ana program: menuyu gosterir, harfi alir, noktalari denetler, cizdirir
+  // kumanda ekranini ac
   userPage()
   cls()
   title("HARF CIZIMI")
-
-  // --- 2) HIZ AYARLARI (mdesc = hareket tanimi) ---
-  // accel, vel, decel: hizlanma, hiz, yavaslama (robotun anma degerinin yuzdesi)
+  // cizim hizi: % hizlanma, hiz, yavaslama, tvel = mm/s
   mDraw.accel=15
   mDraw.vel=15
   mDraw.decel=15
-  // tvel: kalem ucunun en yuksek hizi (mm/s), rvel: en yuksek donme hizi (derece/s)
   mDraw.tvel=30
   mDraw.rvel=30
-  // blend=off: koseleri yuvarlatma, her noktaya tam git
+  // koseleri yuvarlatma
   mDraw.blend=off
-  // mTravel: kalem havadayken kullanilan hiz. mDraw ile ayni, yalnizca daha hizli
+  // kalem havadayken kullanilan hiz
   mTravel=mDraw
   mTravel.tvel=100
-
-  // --- 3) BASLANGIC DEGERLERI ---
-  // nH: kalemin ogretilen noktadan yuksekligi (mm). 20 = havada deneme
+  // kalemin kagittan yuksekligi: 20 = havada deneme, 0 = gercek cizim
   nH=20
-  // sMsg: menude gosterilecek mesaj (hata ya da "bitti")
   sMsg=""
-  // l_nKey: basilan tusun kodu. F1=271, F2=272, F3=273, F5=275, F8=278
   l_nKey=0
-
-  // --- 4) ANA DONGU: F8'e basilana kadar menu tekrar gelir ---
+  // F8'e basilana kadar menuyu goster
   while (l_nKey!=278)
     cls()
     if (nH>10)
@@ -60,31 +49,27 @@
     putln("")
     putln(sMsg)
     sMsg=""
-    // get(): bir tusa basilmasini bekler ve tusun kodunu verir
+    // tus bekle (F1=271, F2=272, F3=273, F5=275, F8=278)
     l_nKey=get()
-
-    // --- 5) HARFI AL. l_nLetter: 65 = A, 66 = B (ASCII kodu), 0 = harf yok ---
+    // harf: 65 = A, 66 = B, 0 = yok
     l_nLetter=0
     if (l_nKey==271)
-      // F1: harf MATLAB'dan gelir, sioGet bu programin icindedir
+      // harfi MATLAB'dan al
       call readLetter(l_nLetter)
     elseIf (l_nKey==272)
       l_nLetter=65
     elseIf (l_nKey==273)
       l_nLetter=66
     elseIf (l_nKey==275)
-      // F5: havada deneme (20 mm yukari) ile gercek cizim (0 mm) arasinda gecis
-      // nPress: kalem yazmazsa kac mm daha bastirilacagi, normalde 0
+      // F5: havada / gercek cizim degistir
       if (nH>10)
         nH=-nPress
       else
         nH=20
       endIf
     endIf
-
-    // --- 6) O HARFIN NOKTALARINI LISTEYE KOY (denetim dongusu icin) ---
-    // l_nLast: listenin son sira numarasi. A'da 5 nokta (0-4), B'de 6 nokta (0-5)
     l_nLast=0
+    // harfin noktalarini listeye koy
     if (l_nLetter==65)
       l_pT[0]=pA1
       l_pT[1]=pA2
@@ -101,47 +86,39 @@
       l_pT[5]=pB6
       l_nLast=5
     endIf
-
-    // --- 7) GUVENLIK DENETIMI: hata varsa kol hic hareket etmez ---
     if (l_nLast>0)
+      // denetim: hata varsa kol hareket etmez
       if (nPress<0 or nPress>2)
         sMsg="HATA: nPress 0 ile 2 arasi olmali"
       endIf
-      // jointToPoint: eklem acilarindan kalem ucunun x,y,z konumunu hesaplar
+      // jStart kagittan yeterince yukarida mi?
       l_pUp=jointToPoint(tPen,world,jStart)
-      // l_nDz: jStart kagittan kac mm yukarida
       l_nDz=l_pUp.trsf.z-l_pT[0].trsf.z
       if (l_nDz<60 or l_nDz>700)
         sMsg="HATA: jStart kagittan 10-60 cm yukarida olmali"
       endIf
-      // harfin butun noktalarini tek tek denetle
+      // her nokta: ayni yukseklikte mi, kalem dik mi, kol yetisiyor mu?
       for l_nI=0 to l_nLast
-        // appro: noktanin 40 mm ustundeki yer
         l_pUp=appro(l_pT[l_nI],{0,0,-40,0,0,0})
-        // a) yuksekligi 1. noktadan 10 mm'den fazla farkli mi? (abs = mutlak deger)
         if (abs(l_pT[l_nI].trsf.z-l_pT[0].trsf.z)>10)
           sMsg="HATA: yuksekligi farkli, nokta "+toString("",l_nI+1)
-        // b) kalem asagi bakiyor mu? Bakiyorsa 40 mm geri cekilince z yaklasik 40 artar
         elseIf (l_pUp.trsf.z<l_pT[l_nI].trsf.z+35)
           sMsg="HATA: kalem dik degil, nokta "+toString("",l_nI+1)
-        // c) kol oraya yetisir mi? pointToJoint: eklem acilarini bulamazsa false verir
         elseIf (pointToJoint(tPen,jStart,l_pUp,l_jRes)==false)
           sMsg="HATA: erisilemiyor, nokta "+toString("",l_nI+1)
         elseIf (pointToJoint(tPen,l_jRes,l_pT[l_nI],l_jRes)==false)
           sMsg="HATA: erisilemiyor, nokta "+toString("",l_nI+1)
         endIf
-        // d) iki nokta 5 mm'den yakinsa biri ogretilmemis demektir (distance = uzaklik)
+        // iki nokta ayni yerdeyse biri ogretilmemistir
         for l_nK=0 to l_nI-1
           if (distance(l_pT[l_nI],l_pT[l_nK])<5)
             sMsg="HATA: ogretilmemis ya da ayni, nokta "+toString("",l_nI+1)
           endIf
         endFor
       endFor
-
-      // --- 8) HATA YOKSA ONAY AL VE CIZ ---
+      // hata yoksa onay iste
       if (sMsg=="")
         cls()
-        // chr: ASCII kodunu harfe cevirir, chr(65) = "A"
         putln("HARF: "+chr(l_nLetter))
         if (nH>10)
           putln("Havada deneme: kalem kagida degmez")
@@ -151,12 +128,12 @@
         putln("")
         putln("Cevre bos, kol yuksekte mi?")
         putln("F1 = CIZ      baska tus = vazgec")
-        // kumandadan F1 gelmeden robot hareket etmez
+        // F1 gelmeden robot hareket etmez
         l_nKey=get()
         if (l_nKey==271)
           putln("Ciziliyor...")
-          // call: baska bir programi calistirir, bitince buraya doner
           if (l_nLetter==65)
+            // harfi ciz
             call A_drawing()
             sMsg="A bitti."
           else
@@ -164,7 +141,6 @@
             sMsg="B bitti."
           endIf
         else
-          // F8 ile vazgecilirse program kapanmasin, menuye donsun
           l_nKey=0
           sMsg="Vazgecildi."
         endIf

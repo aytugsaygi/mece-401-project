@@ -7,11 +7,13 @@
       <Local name="l_nFull" type="num" xsi:type="array" size="1" />
     </Locals>
     <Code><![CDATA[begin
-  // random process, then random slot and random tower for it
+  // Rastgele islem, yuva ve kule secer
+  // dolu yuvalari say
   l_nFull=0
   for l_nI=1 to 8
     l_nFull=l_nFull+nA[l_nI]
   endFor
+  // palet bossa islem 2, kuleler bossa islem 1, degilse rastgele
   if (l_nFull==0)
     nProcess=2
   elseIf (nB[1]+nB[2]==0)
@@ -20,8 +22,8 @@
     call randInt(2,nProcess)
   endIf
 
+  // islem 1: rastgele dolu yuva ve rastgele kule
   if (nProcess==1)
-    // l_nK-th full slot, any tower
     call randInt(l_nFull,l_nK)
     for l_nI=1 to 8
       if (nA[l_nI]==1)
@@ -33,7 +35,7 @@
     endFor
     call randInt(2,nTower)
   else
-    // a tower that is not empty, l_nK-th empty slot
+    // islem 2: bos olmayan kule ve rastgele bos yuva
     if (nB[1]==0)
       nTower=2
     elseIf (nB[2]==0)

@@ -323,7 +323,7 @@ def test_a_text():
     with open(os.path.join(ROOT, "Proje 3", "robot", "Aytug_P3_kod.txt"), encoding="utf-8") as f: text = f.read()
     for p in PA.progs.values(): assert "\n".join(p.lines) in text, p.name + " differs from Aytug_P3_kod.txt"
     with open(os.path.join(ROOT, "README.md"), encoding="utf-8") as f: text = f.read()
-    for p in PA.progs.values(): assert "\n".join(p.lines) in text, p.name + " differs from README.md"
+    for p in [*P2.progs.values(), *PA.progs.values()]: assert "\n".join(p.lines) in text, p.name + " differs from README.md"
     for n in ("recognizeLetter.m", "robotaHarf.m"):
         with open(os.path.join(ROOT, "Proje 3", "pc", n), encoding="utf-8") as f: assert f.read().strip() in text, n
 

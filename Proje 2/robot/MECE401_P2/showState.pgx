@@ -5,6 +5,7 @@
       <Local name="l_nI" type="num" xsi:type="array" size="1" />
     </Locals>
     <Code><![CDATA[begin
+  // Paleti, kuleleri ve yapilan islemi ekrana yazar
   cls()
   put("Biten islem: ")
   putln(nCount)

@@ -7,26 +7,29 @@
       <Local name="l_nDummy" type="num" xsi:type="array" size="1" />
     </Locals>
     <Code><![CDATA[begin
-  // speeds: % of nominal joint speed, tvel = max tool speed in mm/s
+  // Hizlar, ilk degerler ve rastgele sayi baslangici
+  // normal hiz: % ve tvel = mm/s
   mNomSpeed.accel=20
   mNomSpeed.vel=20
   mNomSpeed.decel=20
   mNomSpeed.tvel=250
   mNomSpeed.rvel=60
   mNomSpeed.blend=off
+  // parcaya yaklasirken yavas hiz
   mSlow=mNomSpeed
   mSlow.tvel=40
-  // seconds to wait after the gripper valve switches
+  // tutucu acilip kapaninca beklenen sure (s)
   tTool.otime=0.5
   tTool.ctime=0.5
 
+  // durum degiskenlerini sifirla
   bStopReq=false
   bFinish=false
   sReason=""
   nCount=0
   nProcess=0
 
-  // random generator seeds taken from the system clock
+  // rastgele sayi tohumlari saatten alinir
   l_nT=roundDown(clock()*1000)
   nS1=1+(l_nT%30000)
   nS2=1+((l_nT*7+13)%30000)

@@ -5,12 +5,12 @@
       <Local name="l_nKey" type="num" xsi:type="array" size="1" />
     </Locals>
     <Code><![CDATA[begin
-  // runs in parallel with start(): F8 or Esc asks for a stop.
-  // The running process is completed first (see start).
+  // Paralel gorev: F8 (278) ya da Esc (255) basilirsa durma istegi verir
   l_nKey=getKey()
   while (bStopReq==false)
     l_nKey=getKey()
     if (l_nKey==278 or l_nKey==255)
+      // robot elindeki islemi bitirip durur
       bStopReq=true
       gotoxy(0,12)
       put("STOP ALINDI: bu islem bitince duracak")

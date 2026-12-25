@@ -10,33 +10,38 @@
       <Local name="l_pNear" type="pointRx" xsi:type="array" size="1" />
     </Locals>
     <Code><![CDATA[begin
-  // One complete pick and place. Vertical moves are along world Z.
-  // open() and close() wait until the arm has stopped.
+  // Bir parcayi alir ve birakir. Yana hareketler hep guvenli yukseklikte yapilir
+  // parcanin ustu (guvenli yukseklik) ve 30 mm ustu
   l_pUp=x_pFrom
   l_pUp.trsf.z=nZSafe
   l_pNear=compose(x_pFrom,world,{0,0,30,0,0,0})
+  // ilk harekette jStart'tan gelinir
   if (nCount==0)
-    // first move comes from jStart
     movej(l_pUp,tTool,mNomSpeed)
   else
     movel(l_pUp,tTool,mNomSpeed)
   endIf
   movel(l_pNear,tTool,mNomSpeed)
+  // yavasca in, tut
   movel(x_pFrom,tTool,mSlow)
   close(tTool)
+  // yukari kaldir
   movel(l_pNear,tTool,mSlow)
   movel(l_pUp,tTool,mNomSpeed)
 
+  // ayni islem birakma yeri icin
   l_pUp=x_pTo
   l_pUp.trsf.z=nZSafe
   l_pNear=compose(x_pTo,world,{0,0,30,0,0,0})
   movel(l_pUp,tTool,mNomSpeed)
   movel(l_pNear,tTool,mNomSpeed)
-  // release 1 mm above so that the part is not pressed down
+  // 1 mm yukaridan birak, parca ezilmesin
   movel(compose(x_pTo,world,{0,0,1,0,0,0}),tTool,mSlow)
   open(tTool)
+  // yukari cik
   movel(l_pNear,tTool,mSlow)
   movel(l_pUp,tTool,mNomSpeed)
+  // hareket bitene kadar bekle
   waitEndMove()
 end]]></Code>
   </Program>

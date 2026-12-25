@@ -6,15 +6,19 @@
       <Local name="l_nKey" type="num" xsi:type="array" size="1" />
     </Locals>
     <Code><![CDATA[begin
-  // MECE 401 - Lab Project 2: random pick and place (palette A / towers B)
+  // Ana program: rastgele al-yerlestir (A = palet, B = iki kule)
+  // kumanda ekranini ac
   userPage()
   cls()
   title("MECE401 PROJE 2")
+  // hizlar ve ilk degerler
   call init()
+  // yuva ve kule konumlarini hesapla
   call calcPoints(l_bOk)
   if (l_bOk==false)
     return
   endIf
+  // baslangic durumu: kameradan ya da elle
   call readState(l_bOk)
   if (l_bOk==false)
     putln("Iptal edildi.")
@@ -24,29 +28,36 @@
   putln("")
   putln("Tutucu BOS mu? Cevre bos mu?")
   putln("F1 = BASLA    baska tus = iptal")
+  // F1 gelmeden robot hareket etmez
   l_nKey=get()
   if (l_nKey!=271)
     putln("Iptal edildi.")
     return
   endIf
 
-  // parallel task: listens to the keyboard while the robot moves
+  // paralel gorev: robot calisirken durdurma tusunu dinler
   taskCreate "stopKey",20,keyListener()
 
+  // baslangic durusu, tutucuyu ac
   movej(jStart,tTool,mNomSpeed)
   open(tTool)
+  // bitis kosuluna kadar tekrarla
   while (bFinish==false)
     call checkEnd()
     if (bFinish==false)
+      // F8 / Esc basildiysa eldeki islem bitti, dur
       if (bStopReq==true)
         bFinish=true
         sReason="STOP tusuna basildi"
       else
+        // rastgele islem sec
         call selectMove()
         call showState()
         if (nProcess==1)
+          // islem 1: palet -> kule
           call pickNplace(nSlot,nTower)
         else
+          // islem 2: kule -> palet
           call pickNback(nSlot,nTower)
         endIf
         nCount=nCount+1
@@ -54,6 +65,7 @@
     endIf
   endWhile
   movej(jStart,tTool,mNomSpeed)
+  // hareket bitince dinleyiciyi kapat
   waitEndMove()
   taskKill("stopKey")
   nProcess=0

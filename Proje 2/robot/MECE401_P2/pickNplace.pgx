@@ -9,9 +9,11 @@
       <Local name="l_pTo" type="pointRx" xsi:type="array" size="1" />
     </Locals>
     <Code><![CDATA[begin
-  // PROCESS 1: palette slot -> top of a tower (tower gets higher)
+  // Islem 1: paletten al, kulenin ustune koy
+  // hedef: kuledeki parca sayisi x parca boyu kadar yukari
   l_pTo=compose(pB[x_nTower],world,{0,0,nPartH*nB[x_nTower],0,0,0})
   call transfer(pA[x_nSlot],l_pTo)
+  // durumu guncelle: yuva bosaldi, kule bir artti
   nA[x_nSlot]=0
   nB[x_nTower]=nB[x_nTower]+1
 end]]></Code>
