@@ -13,40 +13,61 @@
       <Local name="l_nKey" type="num" xsi:type="array" size="1" />
     </Locals>
     <Code><![CDATA[begin
-  // Message from the PC, 2 bytes: letter + CR.   65 = 'A', 66 = 'B'
-  // Answer: the same 2 bytes, or '?' + CR if it was not A or B
+  // ===== HARFI BILGISAYARDAN (MATLAB) ALIR =====
+  // MATLAB 2 bayt yollar: harf + 13.   65 = 'A', 66 = 'B', 13 = CR (mesaj bitti)
+  // Robot kabul ederse ayni 2 bayti, etmezse '?' + 13 geri yollar.
+  // siPC: sio turunde degisken, kabinetteki MECE401 soketine baglidir (port 5000)
+
+  // x_nLetter: bulunan harf, start programina geri verilir. 0 = henuz harf yok
   x_nLetter=0
   sMsg=""
   cls()
   putln("Bilgisayardan harf bekleniyor...")
   putln("Esc = geri don")
+  // getKey(): basili tusu okur ama beklemez. Burada onceden kalan tusu temizler
   l_nKey=getKey()
+  // l_nLast: bir onceki gelen bayt,  l_nLen: su ana kadar kac bayt geldi
   l_nLast=0
   l_nLen=0
+
+  // gecerli bir harf gelene kadar bekle
   while (x_nLetter==0)
+    // 255 = Esc: beklemeyi birak, baglantiyi kapat, menuye don
     if (getKey()==255)
       l_nRet=clearBuffer(siPC)
       return
     endIf
+
+    // sioGet: siPC soketinden 1 bayt okur.
+    //   l_nByte = GELEN VERI (harfin ASCII kodu ya da 13)
+    //   l_nRet  = kac bayt okundu: 1 = veri geldi, -1 = sure doldu ya da baglanti yok
     l_nRet=sioGet(siPC,l_nByte)
     if (l_nRet==1)
       l_nLen=l_nLen+1
+      // 13 geldiyse mesaj bitti, simdi harfe bak
       if (l_nByte==13)
+        // l_nTx: geri yollanacak yanit. Once "kabul etmedim" hazirlanir: 63 = '?'
         l_nTx[0]=63
         l_nTx[1]=13
+        // mesaj tam 2 bayt mi ve 13'ten onceki bayt A ya da B mi?
         if (l_nLen==2 and (l_nLast==65 or l_nLast==66))
           x_nLetter=l_nLast
           l_nTx[0]=l_nLast
         else
           putln("Gecersiz mesaj, tekrar gonderin.")
         endIf
+        // sioSet: yaniti MATLAB'a yollar. MATLAB ayni harfi gorunce "kabul edildi" der
         l_nRet=sioSet(siPC,l_nTx)
+        // MATLAB'in yaniti okumasi icin yarim saniye bekle
         delay(0.5)
+        // clearBuffer: kalan veriyi siler ve baglantiyi kapatir
         l_nRet=clearBuffer(siPC)
         l_nLen=0
       endIf
+      // bu bayti sakla: 13 gelince harf burada duruyor olacak
       l_nLast=l_nByte
     else
+      // veri yoksa islemciyi yormadan yeniden dene
       delay(0.05)
     endIf
   endWhile

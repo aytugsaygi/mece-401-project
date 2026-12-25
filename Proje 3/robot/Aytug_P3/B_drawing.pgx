@@ -2,19 +2,37 @@
 <Programs xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://www.staubli.com/robotics/VAL3/Program/2">
   <Program name="B_drawing">
     <Code><![CDATA[begin
-  // B in one stroke:  5 -> 1 -> 3 -> 4 -> 5 -> 2 -> 6 -> 4
+  // ===== B HARFINI KALEM KALKMADAN CIZER:  5 -> 1 -> 3 -> 4 -> 5 -> 2 -> 6 -> 4 =====
+  // Noktalar: 1 sol ust, 2 sol alt, 3 sag ust, 4 sag orta, 5 sol orta, 6 sag alt
+  // Neden 5'ten baslar? 4 ve 5'te ucer cizgi birlesir. Tek seferde cizmek icin
+  //   bu iki noktanin birinde baslayip digerinde bitirmek gerekir.
+  // movej, movel, appro ve nH'nin anlami A_drawing programindakiyle aynidir.
+
+  // guvenli baslangic durusuna git
   movej(jStart,tPen,mTravel)
+  // 5. noktanin ustune gel (kalem havada)
   movej(appro(pB5,{0,0,-nH-20,0,0,0}),tPen,mTravel)
+  // 5. noktaya in (kalem kagida deger)
   movel(appro(pB5,{0,0,-nH,0,0,0}),tPen,mDraw)
+  // 5 -> 1: sol kenarin ust yarisi
   movel(appro(pB1,{0,0,-nH,0,0,0}),tPen,mDraw)
+  // 1 -> 3: ust cizgi
   movel(appro(pB3,{0,0,-nH,0,0,0}),tPen,mDraw)
+  // 3 -> 4: sag kenarin ust yarisi
   movel(appro(pB4,{0,0,-nH,0,0,0}),tPen,mDraw)
+  // 4 -> 5: orta cizgi
   movel(appro(pB5,{0,0,-nH,0,0,0}),tPen,mDraw)
+  // 5 -> 2: sol kenarin alt yarisi
   movel(appro(pB2,{0,0,-nH,0,0,0}),tPen,mDraw)
+  // 2 -> 6: alt cizgi
   movel(appro(pB6,{0,0,-nH,0,0,0}),tPen,mDraw)
+  // 6 -> 4: sag kenarin alt yarisi
   movel(appro(pB4,{0,0,-nH,0,0,0}),tPen,mDraw)
+  // kalemi 20 mm kaldir
   movel(appro(pB4,{0,0,-nH-20,0,0,0}),tPen,mTravel)
+  // baslangic durusuna don
   movej(jStart,tPen,mTravel)
+  // butun hareketler bitene kadar bekle
   waitEndMove()
 end]]></Code>
   </Program>

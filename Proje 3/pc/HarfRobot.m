@@ -5,7 +5,14 @@ function HarfRobot
 % Robot version of simulasyon/LetterRecognition.m: SEND goes to the VAL3
 % application Aytug_P3. The robot still waits for the operator's F1 key.
 
+    % KISACA NE YAPIYOR?
+    %   CAPTURE & RECOGNIZE -> captureLetter: fotoğraf çek, harfi tanı
+    %   SEND TO ROBOT       -> sendLetter:    harfi TCP ile robota yolla
+    %   Tanıma recognizeLetter.m, yollama robotaHarf.m dosyasındadır.
+
+    % Robotun IP adresi ayarlar.m dosyasından gelir
     robotIP = ayarlar().robotIP;
+    % Pencerenin renkleri [kırmızı yeşil mavi], 0-1 arası
     bg = [0.07 0.11 0.17];
     panel = [0.12 0.18 0.25];
     fg = [0.94 0.97 1];
@@ -13,9 +20,10 @@ function HarfRobot
     good = [0.33 0.87 0.62];
     warning = [1.0 0.69 0.28];
 
-    % Normalized camera ROI: [left top width height].
+    % Fotoğrafın yalnızca bu kısmına bakılır (kesikli çerçeve): [sol üst genişlik yükseklik]
     roiFraction = [0.12 0.08 0.76 0.84];
 
+    % Pencereyi, üç görüntü alanını ve düğmeleri oluştur
     f = figure('Name','MECE 401 | Laboratory Project 3', ...
         'NumberTitle','off','MenuBar','none','ToolBar','none', ...
         'Color',bg,'Units','normalized','Position',[.12 .14 .76 .74]);
@@ -31,6 +39,7 @@ function HarfRobot
     showEmpty(ax2,'02  |  Processed letter');
     showEmpty(ax3,'03  |  Enclosed regions');
 
+    % Son tanınan harf. Boşken SEND TO ROBOT düğmesi kapalıdır
     lastLetter = '';
     btn = uicontrol(f,'Style','pushbutton','Units','normalized', ...
         'Position',[.035 .145 .225 .085],'String','CAPTURE & RECOGNIZE', ...
@@ -45,6 +54,7 @@ function HarfRobot
     status = label([.035 .045 .93 .065], ...
         'Hold one upright letter on white paper centered in the camera. Leave a clear margin.',11,fg,bg);
 
+    % CAPTURE & RECOGNIZE düğmesine basılınca çalışır
     function captureLetter(~,~)
         set(btn,'Enable','off');
         set(sendBtn,'Enable','off');
@@ -58,9 +68,10 @@ function HarfRobot
         set(status,'String','Hold the paper steady. Capturing in 3 seconds...', ...
             'ForegroundColor',accent);
         drawnow;
-        pause(3);
+        pause(3);                           % kağıdı tutmak için 3 saniye
         try
-            img = getCameraImage();
+            img = getCameraImage();         % fotoğrafı çek
+            % Kesikli çerçevenin piksel sınırlarını hesapla ve o kısmı kes
             [h,w,~] = size(img);
             x1 = max(1,round(roiFraction(1)*w)+1);
             y1 = max(1,round(roiFraction(2)*h)+1);
@@ -75,6 +86,7 @@ function HarfRobot
             hold(ax1,'off');
             title(ax1,'01  |  Camera image','Color',fg);
 
+            % Harfi tanı: boşluk sayısı 1 ise A, 2 ise B
             [letter,mask,holes,n] = recognizeLetter(roi);
             imshow(mask,'Parent',ax2);
             title(ax2,'02  |  Processed letter','Color',fg);
@@ -104,6 +116,7 @@ function HarfRobot
         end
     end
 
+    % SEND TO ROBOT düğmesine basılınca çalışır
     function sendLetter(~,~)
         if ~any(strcmp(lastLetter,{'A','B'}))
             return;
@@ -116,6 +129,7 @@ function HarfRobot
             'ForegroundColor',accent);
         drawnow;
         try
+            % Harfi yolla. received: robotun kabul edip geri yolladığı harf
             received = robotaHarf(robotIP,ayarlar().port,lastLetter);
             set(status,'String',sprintf('ROBOT ACCEPTED | Sent: %s | Received: %s | Press F1 on the pendant to draw.', ...
                 lastLetter,received),'ForegroundColor',good);
@@ -128,7 +142,7 @@ function HarfRobot
             return;
         end
         try
-            previewDrawing(received);
+            previewDrawing(received);       % çizim sırasını ekranda göster
         catch ME
             if isgraphics(f)
                 set(status,'String',['TCP PASS | Preview error: ' ME.message], ...
@@ -137,6 +151,7 @@ function HarfRobot
         end
     end
 
+    % Aşağıdaki üç küçük fonksiyon yalnızca pencerenin görünümü içindir
     function ax = makeAxes(pos)
         ax = axes('Parent',f,'Units','normalized','Position',pos, ...
             'Color',panel,'XColor',fg,'YColor',fg);
@@ -160,10 +175,12 @@ function HarfRobot
     end
 end
 
+% Kameradan bir fotoğraf alır. Kamera açılmazsa dosya seçtirir.
 function img = getCameraImage()
     file = [tempname '.png'];
     cleanup = onCleanup(@() deleteIfExists(file));
-    % Python is only a camera bridge; classification is performed in MATLAB.
+    % Python (OpenCV) yalnızca fotoğrafı çeker, harfi MATLAB tanır.
+    % İlk 10 kare atılır, çünkü kamera ışığa o sırada alışır.
     py = ['import cv2,sys; cam=cv2.VideoCapture(' num2str(ayarlar().kamera) '); ' ...
         'assert cam.isOpened(), ''Camera unavailable''; ' ...
         '[cam.read() for _ in range(10)]; ' ...
@@ -195,6 +212,7 @@ function enableButton(btn)
     end
 end
 
+% Robotun çizim sırasını ekranda canlandırır. Robota bir şey yollamaz.
 function previewDrawing(letter)
     % Paper-relative geometric preview: NOT a robot kinematic simulation.
     % Illustrative 10 mm clearance, not a real robot setting.
@@ -202,7 +220,7 @@ function previewDrawing(letter)
     white = [0.94 0.97 1];
     ink = [0.10 0.20 0.32];
     penUp = [0.92 0.60 0.18];
-    zup = 10;
+    zup = 10;   % kalem kalkıkken önizlemedeki yükseklik
     if letter == 'A'
         P = [0 0 zup; 0 0 0; 30 80 0; 60 0 0; 60 0 zup; ...
             15 40 zup; 15 40 0; 45 40 0; 45 40 zup];

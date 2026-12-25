@@ -2,19 +2,37 @@
 <Programs xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://www.staubli.com/robotics/VAL3/Program/2">
   <Program name="A_drawing">
     <Code><![CDATA[begin
-  // A:  1 -> 2 -> 3, pen up, 4 -> 5
+  // ===== A HARFINI CIZER:  1 -> 2 -> 3, kalem kalkar, 4 -> 5 =====
+  // movej: eklem hareketi (yol duz olmayabilir), kalem havadayken kullanilir
+  // movel: duz cizgi hareketi, harfin cizgileri bununla cizilir
+  // Parantez ici: (gidilecek yer, takim = kalem ucu, hiz ayari)
+  // appro(nokta,{x,y,z,rx,ry,rz}): noktanin kaydirilmis hali. Kalemin z ekseni
+  //   kagida baktigi icin EKSI z = YUKARI demektir.
+  // nH = 20 havada deneme, nH = 0 gercek cizim. "-nH-20" = 20 mm daha yukari
+
+  // guvenli baslangic durusuna git
   movej(jStart,tPen,mTravel)
+  // 1. noktanin ustune gel (kalem havada)
   movej(appro(pA1,{0,0,-nH-20,0,0,0}),tPen,mTravel)
+  // 1. noktaya in (kalem kagida deger)
   movel(appro(pA1,{0,0,-nH,0,0,0}),tPen,mDraw)
+  // 1 -> 2: sol bacak
   movel(appro(pA2,{0,0,-nH,0,0,0}),tPen,mDraw)
+  // 2 -> 3: sag bacak
   movel(appro(pA3,{0,0,-nH,0,0,0}),tPen,mDraw)
-  // pen up, go to the crossbar
+  // kalemi 20 mm kaldir
   movel(appro(pA3,{0,0,-nH-20,0,0,0}),tPen,mTravel)
+  // havadan 4. noktanin ustune gec
   movel(appro(pA4,{0,0,-nH-20,0,0,0}),tPen,mTravel)
+  // 4. noktaya in
   movel(appro(pA4,{0,0,-nH,0,0,0}),tPen,mDraw)
+  // 4 -> 5: ortadaki yatay cizgi
   movel(appro(pA5,{0,0,-nH,0,0,0}),tPen,mDraw)
+  // kalemi kaldir
   movel(appro(pA5,{0,0,-nH-20,0,0,0}),tPen,mTravel)
+  // baslangic durusuna don
   movej(jStart,tPen,mTravel)
+  // hareketler siraya konur. waitEndMove: hepsi bitene kadar programi bekletir
   waitEndMove()
 end]]></Code>
   </Program>

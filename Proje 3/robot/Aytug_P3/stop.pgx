@@ -2,6 +2,9 @@
 <Programs xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://www.staubli.com/robotics/VAL3/Program/2">
   <Program name="stop">
     <Code><![CDATA[begin
+  // ===== KUMANDADA STOP TUSUNA BASILINCA SISTEM BU PROGRAMI CAGIRIR =====
+  // resetMotion: siradaki butun hareketleri iptal eder. Yoksa program yeniden
+  // baslayinca kol eski hareketlere devam edebilirdi.
   resetMotion()
 end]]></Code>
   </Program>

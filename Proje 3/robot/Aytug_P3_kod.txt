@@ -22,21 +22,38 @@ KODU ELLE YAPISTIRMAK ICIN (hazir klasoru kopyalayabiliyorsaniz buna gerek yok)
 
 ==================== start ====================
 begin
+  // ===== PROJE 3 ANA PROGRAM: Run'a basinca burasi calisir =====
+  // Gorevi: menuyu gosterir, harfi alir, noktalari denetler, cizim programini cagirir.
+
+  // --- 1) EKRAN ---
+  // userPage: kumandada kullanici ekranini acar, cls: ekrani siler, title: baslik yazar
   userPage()
   cls()
   title("HARF CIZIMI")
+
+  // --- 2) HIZ AYARLARI (mdesc = hareket tanimi) ---
+  // accel, vel, decel: hizlanma, hiz, yavaslama (robotun anma degerinin yuzdesi)
   mDraw.accel=15
   mDraw.vel=15
   mDraw.decel=15
+  // tvel: kalem ucunun en yuksek hizi (mm/s), rvel: en yuksek donme hizi (derece/s)
   mDraw.tvel=30
   mDraw.rvel=30
+  // blend=off: koseleri yuvarlatma, her noktaya tam git
   mDraw.blend=off
+  // mTravel: kalem havadayken kullanilan hiz. mDraw ile ayni, yalnizca daha hizli
   mTravel=mDraw
   mTravel.tvel=100
-  // nH = height above the taught points: 20 mm = rehearsal in the air
+
+  // --- 3) BASLANGIC DEGERLERI ---
+  // nH: kalemin ogretilen noktadan yuksekligi (mm). 20 = havada deneme
   nH=20
+  // sMsg: menude gosterilecek mesaj (hata ya da "bitti")
   sMsg=""
+  // l_nKey: basilan tusun kodu. F1=271, F2=272, F3=273, F5=275, F8=278
   l_nKey=0
+
+  // --- 4) ANA DONGU: F8'e basilana kadar menu tekrar gelir ---
   while (l_nKey!=278)
     cls()
     if (nH>10)
@@ -52,21 +69,30 @@ begin
     putln("")
     putln(sMsg)
     sMsg=""
+    // get(): bir tusa basilmasini bekler ve tusun kodunu verir
     l_nKey=get()
+
+    // --- 5) HARFI AL. l_nLetter: 65 = A, 66 = B (ASCII kodu), 0 = harf yok ---
     l_nLetter=0
     if (l_nKey==271)
+      // F1: harf MATLAB'dan gelir, sioGet bu programin icindedir
       call readLetter(l_nLetter)
     elseIf (l_nKey==272)
       l_nLetter=65
     elseIf (l_nKey==273)
       l_nLetter=66
     elseIf (l_nKey==275)
+      // F5: havada deneme (20 mm yukari) ile gercek cizim (0 mm) arasinda gecis
+      // nPress: kalem yazmazsa kac mm daha bastirilacagi, normalde 0
       if (nH>10)
         nH=-nPress
       else
         nH=20
       endIf
     endIf
+
+    // --- 6) O HARFIN NOKTALARINI LISTEYE KOY (denetim dongusu icin) ---
+    // l_nLast: listenin son sira numarasi. A'da 5 nokta (0-4), B'de 6 nokta (0-5)
     l_nLast=0
     if (l_nLetter==65)
       l_pT[0]=pA1
@@ -84,35 +110,47 @@ begin
       l_pT[5]=pB6
       l_nLast=5
     endIf
+
+    // --- 7) GUVENLIK DENETIMI: hata varsa kol hic hareket etmez ---
     if (l_nLast>0)
-      // check the taught points before anything moves
       if (nPress<0 or nPress>2)
         sMsg="HATA: nPress 0 ile 2 arasi olmali"
       endIf
+      // jointToPoint: eklem acilarindan kalem ucunun x,y,z konumunu hesaplar
       l_pUp=jointToPoint(tPen,world,jStart)
+      // l_nDz: jStart kagittan kac mm yukarida
       l_nDz=l_pUp.trsf.z-l_pT[0].trsf.z
       if (l_nDz<60 or l_nDz>700)
         sMsg="HATA: jStart kagittan 10-60 cm yukarida olmali"
       endIf
+      // harfin butun noktalarini tek tek denetle
       for l_nI=0 to l_nLast
+        // appro: noktanin 40 mm ustundeki yer
         l_pUp=appro(l_pT[l_nI],{0,0,-40,0,0,0})
+        // a) yuksekligi 1. noktadan 10 mm'den fazla farkli mi? (abs = mutlak deger)
         if (abs(l_pT[l_nI].trsf.z-l_pT[0].trsf.z)>10)
           sMsg="HATA: yuksekligi farkli, nokta "+toString("",l_nI+1)
+        // b) kalem asagi bakiyor mu? Bakiyorsa 40 mm geri cekilince z yaklasik 40 artar
         elseIf (l_pUp.trsf.z<l_pT[l_nI].trsf.z+35)
           sMsg="HATA: kalem dik degil, nokta "+toString("",l_nI+1)
+        // c) kol oraya yetisir mi? pointToJoint: eklem acilarini bulamazsa false verir
         elseIf (pointToJoint(tPen,jStart,l_pUp,l_jRes)==false)
           sMsg="HATA: erisilemiyor, nokta "+toString("",l_nI+1)
         elseIf (pointToJoint(tPen,l_jRes,l_pT[l_nI],l_jRes)==false)
           sMsg="HATA: erisilemiyor, nokta "+toString("",l_nI+1)
         endIf
+        // d) iki nokta 5 mm'den yakinsa biri ogretilmemis demektir (distance = uzaklik)
         for l_nK=0 to l_nI-1
           if (distance(l_pT[l_nI],l_pT[l_nK])<5)
             sMsg="HATA: ogretilmemis ya da ayni, nokta "+toString("",l_nI+1)
           endIf
         endFor
       endFor
+
+      // --- 8) HATA YOKSA ONAY AL VE CIZ ---
       if (sMsg=="")
         cls()
+        // chr: ASCII kodunu harfe cevirir, chr(65) = "A"
         putln("HARF: "+chr(l_nLetter))
         if (nH>10)
           putln("Havada deneme: kalem kagida degmez")
@@ -122,9 +160,11 @@ begin
         putln("")
         putln("Cevre bos, kol yuksekte mi?")
         putln("F1 = CIZ      baska tus = vazgec")
+        // kumandadan F1 gelmeden robot hareket etmez
         l_nKey=get()
         if (l_nKey==271)
           putln("Ciziliyor...")
+          // call: baska bir programi calistirir, bitince buraya doner
           if (l_nLetter==65)
             call A_drawing()
             sMsg="A bitti."
@@ -133,6 +173,7 @@ begin
             sMsg="B bitti."
           endIf
         else
+          // F8 ile vazgecilirse program kapanmasin, menuye donsun
           l_nKey=0
           sMsg="Vazgecildi."
         endIf
@@ -145,76 +186,133 @@ end
 
 ==================== A_drawing ====================
 begin
-  // A:  1 -> 2 -> 3, pen up, 4 -> 5
+  // ===== A HARFINI CIZER:  1 -> 2 -> 3, kalem kalkar, 4 -> 5 =====
+  // movej: eklem hareketi (yol duz olmayabilir), kalem havadayken kullanilir
+  // movel: duz cizgi hareketi, harfin cizgileri bununla cizilir
+  // Parantez ici: (gidilecek yer, takim = kalem ucu, hiz ayari)
+  // appro(nokta,{x,y,z,rx,ry,rz}): noktanin kaydirilmis hali. Kalemin z ekseni
+  //   kagida baktigi icin EKSI z = YUKARI demektir.
+  // nH = 20 havada deneme, nH = 0 gercek cizim. "-nH-20" = 20 mm daha yukari
+
+  // guvenli baslangic durusuna git
   movej(jStart,tPen,mTravel)
+  // 1. noktanin ustune gel (kalem havada)
   movej(appro(pA1,{0,0,-nH-20,0,0,0}),tPen,mTravel)
+  // 1. noktaya in (kalem kagida deger)
   movel(appro(pA1,{0,0,-nH,0,0,0}),tPen,mDraw)
+  // 1 -> 2: sol bacak
   movel(appro(pA2,{0,0,-nH,0,0,0}),tPen,mDraw)
+  // 2 -> 3: sag bacak
   movel(appro(pA3,{0,0,-nH,0,0,0}),tPen,mDraw)
-  // pen up, go to the crossbar
+  // kalemi 20 mm kaldir
   movel(appro(pA3,{0,0,-nH-20,0,0,0}),tPen,mTravel)
+  // havadan 4. noktanin ustune gec
   movel(appro(pA4,{0,0,-nH-20,0,0,0}),tPen,mTravel)
+  // 4. noktaya in
   movel(appro(pA4,{0,0,-nH,0,0,0}),tPen,mDraw)
+  // 4 -> 5: ortadaki yatay cizgi
   movel(appro(pA5,{0,0,-nH,0,0,0}),tPen,mDraw)
+  // kalemi kaldir
   movel(appro(pA5,{0,0,-nH-20,0,0,0}),tPen,mTravel)
+  // baslangic durusuna don
   movej(jStart,tPen,mTravel)
+  // hareketler siraya konur. waitEndMove: hepsi bitene kadar programi bekletir
   waitEndMove()
 end
 
 ==================== B_drawing ====================
 begin
-  // B in one stroke:  5 -> 1 -> 3 -> 4 -> 5 -> 2 -> 6 -> 4
+  // ===== B HARFINI KALEM KALKMADAN CIZER:  5 -> 1 -> 3 -> 4 -> 5 -> 2 -> 6 -> 4 =====
+  // Noktalar: 1 sol ust, 2 sol alt, 3 sag ust, 4 sag orta, 5 sol orta, 6 sag alt
+  // Neden 5'ten baslar? 4 ve 5'te ucer cizgi birlesir. Tek seferde cizmek icin
+  //   bu iki noktanin birinde baslayip digerinde bitirmek gerekir.
+  // movej, movel, appro ve nH'nin anlami A_drawing programindakiyle aynidir.
+
+  // guvenli baslangic durusuna git
   movej(jStart,tPen,mTravel)
+  // 5. noktanin ustune gel (kalem havada)
   movej(appro(pB5,{0,0,-nH-20,0,0,0}),tPen,mTravel)
+  // 5. noktaya in (kalem kagida deger)
   movel(appro(pB5,{0,0,-nH,0,0,0}),tPen,mDraw)
+  // 5 -> 1: sol kenarin ust yarisi
   movel(appro(pB1,{0,0,-nH,0,0,0}),tPen,mDraw)
+  // 1 -> 3: ust cizgi
   movel(appro(pB3,{0,0,-nH,0,0,0}),tPen,mDraw)
+  // 3 -> 4: sag kenarin ust yarisi
   movel(appro(pB4,{0,0,-nH,0,0,0}),tPen,mDraw)
+  // 4 -> 5: orta cizgi
   movel(appro(pB5,{0,0,-nH,0,0,0}),tPen,mDraw)
+  // 5 -> 2: sol kenarin alt yarisi
   movel(appro(pB2,{0,0,-nH,0,0,0}),tPen,mDraw)
+  // 2 -> 6: alt cizgi
   movel(appro(pB6,{0,0,-nH,0,0,0}),tPen,mDraw)
+  // 6 -> 4: sag kenarin alt yarisi
   movel(appro(pB4,{0,0,-nH,0,0,0}),tPen,mDraw)
+  // kalemi 20 mm kaldir
   movel(appro(pB4,{0,0,-nH-20,0,0,0}),tPen,mTravel)
+  // baslangic durusuna don
   movej(jStart,tPen,mTravel)
+  // butun hareketler bitene kadar bekle
   waitEndMove()
 end
 
 ==================== readLetter ====================
 begin
-  // Message from the PC, 2 bytes: letter + CR.   65 = 'A', 66 = 'B'
-  // Answer: the same 2 bytes, or '?' + CR if it was not A or B
+  // ===== HARFI BILGISAYARDAN (MATLAB) ALIR =====
+  // MATLAB 2 bayt yollar: harf + 13.   65 = 'A', 66 = 'B', 13 = CR (mesaj bitti)
+  // Robot kabul ederse ayni 2 bayti, etmezse '?' + 13 geri yollar.
+  // siPC: sio turunde degisken, kabinetteki MECE401 soketine baglidir (port 5000)
+
+  // x_nLetter: bulunan harf, start programina geri verilir. 0 = henuz harf yok
   x_nLetter=0
   sMsg=""
   cls()
   putln("Bilgisayardan harf bekleniyor...")
   putln("Esc = geri don")
+  // getKey(): basili tusu okur ama beklemez. Burada onceden kalan tusu temizler
   l_nKey=getKey()
+  // l_nLast: bir onceki gelen bayt,  l_nLen: su ana kadar kac bayt geldi
   l_nLast=0
   l_nLen=0
+
+  // gecerli bir harf gelene kadar bekle
   while (x_nLetter==0)
+    // 255 = Esc: beklemeyi birak, baglantiyi kapat, menuye don
     if (getKey()==255)
       l_nRet=clearBuffer(siPC)
       return
     endIf
+
+    // sioGet: siPC soketinden 1 bayt okur.
+    //   l_nByte = GELEN VERI (harfin ASCII kodu ya da 13)
+    //   l_nRet  = kac bayt okundu: 1 = veri geldi, -1 = sure doldu ya da baglanti yok
     l_nRet=sioGet(siPC,l_nByte)
     if (l_nRet==1)
       l_nLen=l_nLen+1
+      // 13 geldiyse mesaj bitti, simdi harfe bak
       if (l_nByte==13)
+        // l_nTx: geri yollanacak yanit. Once "kabul etmedim" hazirlanir: 63 = '?'
         l_nTx[0]=63
         l_nTx[1]=13
+        // mesaj tam 2 bayt mi ve 13'ten onceki bayt A ya da B mi?
         if (l_nLen==2 and (l_nLast==65 or l_nLast==66))
           x_nLetter=l_nLast
           l_nTx[0]=l_nLast
         else
           putln("Gecersiz mesaj, tekrar gonderin.")
         endIf
+        // sioSet: yaniti MATLAB'a yollar. MATLAB ayni harfi gorunce "kabul edildi" der
         l_nRet=sioSet(siPC,l_nTx)
+        // MATLAB'in yaniti okumasi icin yarim saniye bekle
         delay(0.5)
+        // clearBuffer: kalan veriyi siler ve baglantiyi kapatir
         l_nRet=clearBuffer(siPC)
         l_nLen=0
       endIf
+      // bu bayti sakla: 13 gelince harf burada duruyor olacak
       l_nLast=l_nByte
     else
+      // veri yoksa islemciyi yormadan yeniden dene
       delay(0.05)
     endIf
   endWhile
@@ -222,5 +320,8 @@ end
 
 ==================== stop ====================
 begin
+  // ===== KUMANDADA STOP TUSUNA BASILINCA SISTEM BU PROGRAMI CAGIRIR =====
+  // resetMotion: siradaki butun hareketleri iptal eder. Yoksa program yeniden
+  // baslayinca kol eski hareketlere devam edebilirdi.
   resetMotion()
 end
