@@ -1,6 +1,6 @@
 # MECE 401 – Proje 2 ve Proje 3 (Stäubli TX90XL robot kolu)
 
-## Kodlar ve kısa açıklamaları (hoca sorarsa)
+## Kodlar ve kısa açıklamaları
 
 Kodu görmek için üstüne tıklayın. `//` (MATLAB'da `%`) ile başlayanlar açıklamadır.
 
@@ -1149,7 +1149,7 @@ Bu sayfa, hiç robot kullanmamış birinin iki projeyi **sıfırdan gerçek robo
 7. [PROJE 3, baştan sona](#7-proje-3-baştan-sona)
 8. [Sorun çıkarsa](#8-sorun-çıkarsa)
 9. [Sunum günü kısa listesi](#9-sunum-günü-kısa-listesi)
-10. [Kod nasıl çalışıyor? Hoca sorarsa](#10-kod-nasıl-çalışıyor-hoca-sorarsa)
+10. [Kod nasıl çalışıyor?](#10-kod-nasıl-çalışıyor)
 
 ---
 
@@ -1641,7 +1641,7 @@ Kağıda kurşun kalemle ince bir A ve B çizip noktaları numaralayın. İki ha
 
 ---
 
-## 10. Kod nasıl çalışıyor? (Hoca sorarsa)
+## 10. Kod nasıl çalışıyor?
 
 ### Proje 2: istenen → nerede yapılıyor
 
